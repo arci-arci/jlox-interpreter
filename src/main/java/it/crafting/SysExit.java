@@ -1,8 +1,8 @@
 package it.crafting;
 
 public enum SysExit {
-  UsageError(64),
-  DataError(65);
+  USAGE_ERROR(64),
+  DATA_ERROR(65);
 
   private final int exitCode;
 
