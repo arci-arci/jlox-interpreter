@@ -15,7 +15,7 @@ public class Lox {
   public static void main(String[] args) throws IOException {
     if (args.length > 1) {
       System.out.println("Usage: jlox [path/to/script]");
-      System.exit(SysExitEnum.UsageError.exitCode());
+      System.exit(SysExit.UsageError.exitCode());
     } else if (args.length == 1) {
       runFile(args[0]);
     } else {
@@ -29,7 +29,7 @@ public class Lox {
 
     // Found a syntax error
     if (hadError) {
-      System.exit(SysExitEnum.DataError.exitCode());
+      System.exit(SysExit.DataError.exitCode());
     }
   }
 

@@ -1,12 +1,12 @@
 package it.crafting;
 
-public enum SysExitEnum {
+public enum SysExit {
   UsageError(64),
   DataError(65);
 
   private final int exitCode;
 
-  SysExitEnum(int exitCode) {
+  SysExit(int exitCode) {
     this.exitCode = exitCode;
   }
 
