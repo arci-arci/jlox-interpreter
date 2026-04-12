@@ -107,12 +107,7 @@ public class Scanner {
       }
       case '/': {
         if (this.match('/')) {
-
-          // One comment goes until the end of the line
-          while (this.peek() != '\n' && !this.isAtEnd()) {
-            this.advance();
-          }
-
+          this.comment();
         } else {
           this.addToken(TokenType.SLASH);
         }
@@ -132,11 +127,83 @@ public class Scanner {
         break;
       }
 
+      case '"': {
+        string();
+        break;
+      }
+
       default: {
-        Lox.error(this.line, "Unexpected character.");
+        if (this.isDigit(c)) {
+          this.number();
+        } else {
+          Lox.error(this.line, "Unexpected character.");
+        }
+
         break;
       }
     }
+  }
+
+  private void string() {
+    while (this.peek() != '"' && !this.isAtEnd()) {
+      if (this.peek() == '\n') {
+        this.line += 1;
+      }
+
+      this.advance();
+    }
+
+    if (this.isAtEnd()) {
+      Lox.error(this.line, "Unterminated string");
+      return;
+    }
+
+    // Consume the closing "
+    this.advance();
+
+    // Ignore surrounding quotes
+    String value = this.source.substring(this.start + 1, this.current - 1);
+    this.addToken(TokenType.STRING, value);
+  }
+
+  private void comment() {
+    // One comment goes until the end of the line
+    while (this.peek() != '\n' && !this.isAtEnd()) {
+      this.advance();
+    }
+  }
+
+  private void number() {
+    while (this.isDigit(this.peek())) {
+      this.advance();
+    }
+
+    boolean isDot = this.peek() == '.';
+    boolean hasNextDigit = this.isDigit(this.peekNext());
+
+    if (isDot && hasNextDigit) {
+      // Consume the "." symbol
+      this.advance();
+
+      while (this.isDigit(this.peek())) {
+        this.advance();
+      }
+    }
+
+    Double number = Double.parseDouble(this.source.substring(this.start, this.current));
+    this.addToken(TokenType.NUMBER, number);
+  }
+
+  private char peekNext() {
+    if (this.current + 1 >= this.source.length()) {
+      return '\0';
+    }
+
+    return this.source.charAt(this.current + 1);
+  }
+
+  private boolean isDigit(char c) {
+    return c >= '0' && c <= '9';
   }
 
   private boolean match(char expected) {
