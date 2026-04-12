@@ -1,11 +1,35 @@
 package it.crafting;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Scanner {
   private final String source;
   private final List<Token> tokens = new ArrayList<>();
+  private static final Map<String, TokenType> keywords;
+
+  static {
+    keywords = new HashMap<>();
+    keywords.put("and", TokenType.AND);
+    keywords.put("class", TokenType.CLASS);
+    keywords.put("else", TokenType.ELSE);
+    keywords.put("false", TokenType.FALSE);
+    keywords.put("for", TokenType.FOR);
+    keywords.put("fun", TokenType.FUN);
+    keywords.put("if", TokenType.IF);
+    keywords.put("nil", TokenType.NIL);
+    keywords.put("or", TokenType.OR);
+    keywords.put("print", TokenType.PRINT);
+    keywords.put("return", TokenType.RETURN);
+    keywords.put("super", TokenType.SUPER);
+    keywords.put("this", TokenType.THIS);
+    keywords.put("true", TokenType.TRUE);
+    keywords.put("var", TokenType.VAR);
+    keywords.put("while", TokenType.WHILE);
+  }
+
   private int start = 0;
   private int current = 0;
   private int line = 1;
@@ -135,6 +159,8 @@ public class Scanner {
       default: {
         if (this.isDigit(c)) {
           this.number();
+        } else if (this.isAlpha(c)) {
+          this.identifier();
         } else {
           Lox.error(this.line, "Unexpected character.");
         }
@@ -194,6 +220,21 @@ public class Scanner {
     this.addToken(TokenType.NUMBER, number);
   }
 
+  private void identifier() {
+    while (this.isAlphaNumeric(this.peek())) {
+      this.advance();
+    }
+
+    String value = this.source.substring(this.start, this.current);
+    TokenType type = keywords.get(value);
+
+    if (type == null) {
+      type = TokenType.IDENTIFIER;
+    }
+
+    this.addToken(type);
+  }
+
   private char peekNext() {
     if (this.current + 1 >= this.source.length()) {
       return '\0';
@@ -202,8 +243,20 @@ public class Scanner {
     return this.source.charAt(this.current + 1);
   }
 
+  private boolean isAlpha(char c) {
+    boolean isLower = c >= 'a' && c <= 'z';
+    boolean isUpper = c >= 'A' && c <= 'Z';
+    boolean isUnderscore = c == '_';
+
+    return isLower || isUpper || isUnderscore;
+  }
+
   private boolean isDigit(char c) {
     return c >= '0' && c <= '9';
+  }
+
+  private boolean isAlphaNumeric(char c) {
+    return this.isAlpha(c) || this.isDigit(c);
   }
 
   private boolean match(char expected) {
