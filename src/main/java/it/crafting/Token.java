@@ -15,8 +15,8 @@ public class Token {
 
   public String toString() {
     return "Token[type=" + this.type
-        + ", lexem=" + this.lexem
-        + ", literal=" + this.literal
+        + ", lexem='" + this.lexem
+        + "', literal=" + this.literal
         + "]";
   }
 }
