@@ -18,6 +18,7 @@ public class Token {
     return "Token[type=" + this.type
         + ", lexem='" + this.lexem
         + "', literal=" + this.literal
+        + ", line=" + this.line
         + "]";
   }
 
