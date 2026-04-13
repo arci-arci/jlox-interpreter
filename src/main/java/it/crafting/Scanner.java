@@ -38,7 +38,7 @@ public class Scanner {
     this.source = source;
   }
 
-  List<Token> scanTokens() {
+  public List<Token> scanTokens() {
     while (!this.isAtEnd()) {
       this.start = this.current;
       this.scanToken();
