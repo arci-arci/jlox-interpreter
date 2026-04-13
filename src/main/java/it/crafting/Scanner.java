@@ -74,7 +74,20 @@ public class Scanner {
         break;
       }
       case '.': {
-        this.addToken(TokenType.DOT);
+        if (this.isDigit(this.peekNext())) {
+          // Found a number with a leading decimal point
+
+          while (this.isDigit(this.peek())) {
+            this.advance();
+          }
+
+          String invalidNumberLexem = this.source.substring(this.start, this.current);
+          Lox.error(this.line, invalidNumberLexem + " is an invalid number");
+
+        } else {
+          this.addToken(TokenType.DOT);
+        }
+
         break;
       }
       case '-': {
@@ -162,7 +175,7 @@ public class Scanner {
         } else if (this.isAlpha(c)) {
           this.identifier();
         } else {
-          Lox.error(this.line, "Unexpected character.");
+          Lox.error(this.line, "Unexpected character");
         }
 
         break;
@@ -214,6 +227,15 @@ public class Scanner {
       while (this.isDigit(this.peek())) {
         this.advance();
       }
+    } else if (isDot && !hasNextDigit) {
+      // Found a number with a trailing decimal point
+
+      this.advance(); // Consume the "." symbol
+
+      String invalidNumberLexem = this.source.substring(this.start, this.current);
+      Lox.error(this.line, invalidNumberLexem + " is an invalid number");
+
+      return;
     }
 
     Double number = Double.parseDouble(this.source.substring(this.start, this.current));
