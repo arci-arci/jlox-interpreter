@@ -66,7 +66,7 @@ public class Scanner {
         break;
       }
       case '}': {
-        this.addToken(TokenType.RIGHT_PAREN);
+        this.addToken(TokenType.RIGHT_BRACE);
         break;
       }
       case ',': {
