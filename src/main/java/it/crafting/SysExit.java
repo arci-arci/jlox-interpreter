@@ -10,7 +10,7 @@ public enum SysExit {
     this.exitCode = exitCode;
   }
 
-  int exitCode() {
+  public int exitCode() {
     return this.exitCode;
   }
 }
