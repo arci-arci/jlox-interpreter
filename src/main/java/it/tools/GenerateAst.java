@@ -31,6 +31,14 @@ public class GenerateAst {
     writer.println();
     writer.println("abstract class " + baseName + " {");
 
+    // the base accept() method
+    writer.println("  abstract <R> R accept(Visitor<R> visitor);");
+    writer.println();
+
+    // The base interface for the Visitor
+    defineVisitor(writer, baseName, types);
+    writer.println();
+
     // Create AST classes
     for (String type : types) {
       String[] typeData = type.split(":");
@@ -70,8 +78,46 @@ public class GenerateAst {
     }
 
     writer.println("    }"); // Close constructor body
+
+    // Visitor pattern
+    writer.println();
+    writer.println("    @Override");
+    writer.println("    <R> R accept(Visitor<R> visitor) {");
+
+    String visitName = "visit" + className + baseName;
+    writer.println("      return visitor." + visitName + "(this);");
+    writer.println("    }"); // Close visit method body
+
     writer.println("  }"); // Close class body
 
     writer.println();
+  }
+
+  private static void defineVisitor(PrintWriter writer, String baseName, List<String> fields) {
+    writer.println("  interface Visitor<R> {");
+    int it = 0;
+
+    for (String type : fields) {
+      String[] typeData = type.split(":");
+
+      // type name: Binary
+      String typeName = typeData[0].trim();
+
+      // generated signature: (Binary expr)
+      String signature = "(" + typeName + " " + baseName.toLowerCase() + ")";
+
+      // generated method name: visitBinaryExpr
+      String methodName = "visit" + typeName + baseName;
+
+      writer.println("    R " + methodName + signature + ";");
+
+      if (it != fields.size() - 1) {
+        writer.println();
+      }
+
+      it += 1;
+    }
+
+    writer.println("  }");
   }
 }
