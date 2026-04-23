@@ -2,7 +2,7 @@ package it.crafting;
 
 import java.util.List;
 
-abstract class Expr {
+public abstract class Expr {
   abstract <R> R accept(Visitor<R> visitor);
 
   interface Visitor<R> {
