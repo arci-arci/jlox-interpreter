@@ -55,7 +55,7 @@ public class GenerateAst {
   }
 
   private static void defineType(PrintWriter writer, String baseName, String className, String fields) {
-    writer.println("  static class " + className + " extends " + baseName + " {");
+    writer.println("  public static class " + className + " extends " + baseName + " {");
     String[] fieldList = fields.split(", ");
 
     // Attributes
@@ -70,7 +70,7 @@ public class GenerateAst {
     writer.println();
 
     // Build constructor
-    writer.println("    " + className + "(" + fields + ") {");
+    writer.println("    public " + className + "(" + fields + ") {");
 
     for (String field : fieldList) {
       String[] fieldData = field.split(" ");
