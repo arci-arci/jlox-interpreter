@@ -29,7 +29,9 @@ public class GenerateAst {
     writer.println();
     writer.println("import java.util.List;");
     writer.println();
-    writer.println("abstract class " + baseName + " {");
+
+    // Class definition
+    writer.println("public abstract class " + baseName + " {");
 
     // the base accept() method
     writer.println("  abstract <R> R accept(Visitor<R> visitor);");
