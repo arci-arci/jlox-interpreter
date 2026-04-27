@@ -1,4 +1,5 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.util.List;
 
@@ -48,13 +49,46 @@ public class ParserTest {
   @ParameterizedTest
   @DisplayName("should generate an expression with numeric terms")
   @CsvSource(textBlock = """
-      EXPECTED,                     SOURCE
-      (- 6.0 2.0),                  6 - 2
-      (+ (- 10.0) 20.0),            -10 + 20
-      (- (+ (+ 5.0 3.0) 4.0) 10.0),  5 + 3 + 4 - 10
+      EXPECTED,                                                SOURCE
+      (- 6.0 2.0),                                             6 - 2
+      (+ (- 10.0) 20.0),                                       -10 + 20
+      (- (+ (+ 5.0 3.0) 4.0) 10.0),                            5 + 3 + 4 - 10
+      (- (group (- 5.0 3.0)) 2.0),                             (5 - 3) - 2
+      (== (group (!= 5.0 3.0)) (group (> (- 2.0 3.0) 2.0))),   (5 != 3) == (2 - 3 > 2)
       """, useHeadersInDisplayName = true)
   public void terms(String expected, String source) {
     String ast = parse(source);
     assertEquals(expected, ast);
   }
+
+  @ParameterizedTest
+  @DisplayName("should generate an expression with numeric factors")
+  @CsvSource(textBlock = """
+      EXPECTED,                                                SOURCE
+      (* 6.0 2.0),                                             6 * 2
+      (/ (- 10.0) 20.0),                                       -10 / 20
+      (- (+ 5.0 (/ 3.0 4.0)) 10.0),                            5 + 3 / 4 - 10
+      """, useHeadersInDisplayName = true)
+  public void factors(String expected, String source) {
+    String ast = parse(source);
+    assertEquals(expected, ast);
+  }
+
+  @Test
+  @DisplayName("should parse nil")
+  public void nil() {
+    String actual = parse("5 != nil");
+    assertEquals("(!= 5.0 nil)", actual);
+  }
+
+  @Test
+  @DisplayName("should raise an erro for an invalid expression")
+  public void invalidExpression() {
+    RuntimeException ex = assertThrowsExactly(RuntimeException.class, () -> {
+      parse("(5 != nil");
+    });
+
+    assertEquals("Expected ')' after expression", ex.getMessage());
+  }
+
 }
