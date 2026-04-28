@@ -104,7 +104,7 @@ public class Parser {
       return new Expr.Grouping(expr);
     }
 
-    return null;
+    throw error(this.peek(), "Expected expression");
   }
 
   private Token consume(TokenType type, String errorMessage) {
