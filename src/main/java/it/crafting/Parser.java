@@ -14,7 +14,12 @@ public class Parser {
   }
 
   public Expr parse() {
-    return this.expression();
+    try {
+      return this.expression();
+    } catch (Exception e) {
+      // TODO: sync
+      return null;
+    }
   }
 
   private Expr expression() {
