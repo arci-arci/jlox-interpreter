@@ -16,7 +16,7 @@ public class Parser {
   public Expr parse() {
     try {
       return this.expression();
-    } catch (Exception e) {
+    } catch (ParseError e) {
       return null;
     }
   }
