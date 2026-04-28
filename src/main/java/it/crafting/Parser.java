@@ -3,6 +3,9 @@ package it.crafting;
 import java.util.List;
 
 public class Parser {
+  private static class ParseError extends RuntimeException {
+  }
+
   private final List<Token> tokens;
   private int current = 0;
 
@@ -109,7 +112,7 @@ public class Parser {
       return this.advance();
     }
 
-    throw new RuntimeException(errorMessage);
+    throw this.error(this.peek(), errorMessage);
   }
 
   private boolean match(TokenType... types) {
@@ -151,6 +154,35 @@ public class Parser {
 
   private Token previous() {
     return this.tokens.get(this.current - 1);
+  }
+
+  private ParseError error(Token token, String message) {
+    Lox.error(token, message);
+    return new ParseError();
+  }
+
+  private void synchronize() {
+    this.advance();
+
+    while (!this.isAtEnd()) {
+      if (this.previous().type == TokenType.SEMICOLON) {
+        return;
+      }
+
+      switch (this.peek().type) {
+        case CLASS:
+        case FUN:
+        case VAR:
+        case FOR:
+        case IF:
+        case WHILE:
+        case PRINT:
+        case RETURN:
+          break;
+      }
+
+      this.advance();
+    }
   }
 
 }
