@@ -1,5 +1,5 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
 
@@ -21,6 +21,10 @@ public class ParserTest {
     List<Token> tokens = scanner.scanTokens();
     Parser parser = new Parser(tokens);
     Expr tree = parser.parse();
+
+    if (tree == null) {
+      return null;
+    }
 
     AstPrinter printer = new AstPrinter();
     return printer.print(tree);
@@ -82,13 +86,17 @@ public class ParserTest {
   }
 
   @Test
-  @DisplayName("should raise an erro for an invalid expression")
-  public void invalidExpression() {
-    RuntimeException ex = assertThrowsExactly(RuntimeException.class, () -> {
-      parse("(5 != nil");
-    });
+  @DisplayName("should return null in case of a parsing error caused by an invalid group")
+  public void invalidParenthesis() {
+    String ast = parse("(5 != nil");
+    assertNull(ast);
+  }
 
-    assertEquals("Expected ')' after expression", ex.getMessage());
+  @Test
+  @DisplayName("should return null in case of a parsing error caused by an invalid expression")
+  public void invalidExpression() {
+    String ast = parse("var a != nil");
+    assertNull(ast);
   }
 
 }
