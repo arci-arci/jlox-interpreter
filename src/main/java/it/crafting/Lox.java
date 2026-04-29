@@ -9,6 +9,7 @@ import java.nio.file.Paths;
 import java.util.List;
 
 public class Lox {
+  private static final Interpreter interpreter = new Interpreter();
   static boolean hadError = false;
 
   public static void main(String[] args) throws IOException {
@@ -58,11 +59,12 @@ public class Lox {
     Parser parser = new Parser(tokens);
     Expr expr = parser.parse();
 
+    // Found a syntax error so I need to stop
     if (hadError) {
       return;
     }
 
-    System.out.println(new AstPrinter().print(expr));
+    interpreter.interpret(expr);
   }
 
   static void error(int line, String message) {
