@@ -161,6 +161,27 @@ public class InterpreterTest {
   }
 
   @Test
+  @DisplayName("should raise an error when multipling two types different from numbers or string and a number")
+  void invalidMultiplicationTypes() {
+    String expectedErrMessage = "Operands must be two numbers or one string and a number\n[line 1]";
+    this.interpreter.interpret(this.getExpr(" \"str\" * true "));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr(" 1 * false "));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr(" \"str\" * \"0.01\" "));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr(" \"str\" * nil "));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+  }
+
+  @Test
   @DisplayName("should raise an error if multipling a string with a double")
   void invalidStringRepeate() {
     String expectedErrMessage = "Cannot repeat a string n times if n is not an integer\n[line 1]";
@@ -253,12 +274,41 @@ public class InterpreterTest {
   @Test
   @DisplayName("should raise an error when adding a number to null")
   void invalidAddition() {
-    String expectedErrMessage = "Operands must be numbers or strings\n[line 1]";
+    String expectedErrMessage = "Nil is not a valid value during comparison\n[line 1]";
     this.interpreter.interpret(this.getExpr("1 + nil"));
     assertEquals(expectedErrMessage, this.errContent.toString().trim());
     this.errContent.reset();
 
     this.interpreter.interpret(this.getExpr("1 + nil"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("\"1\" + nil"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("nil + \"1\""));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+  }
+
+  @Test
+  @DisplayName("should raise an error when adding a number to null")
+  void invalid() {
+    String expectedErrMessage = "Nil is not a valid value during comparison\n[line 1]";
+    this.interpreter.interpret(this.getExpr("1 + nil"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("1 + nil"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("\"1\" + nil"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("nil + \"1\""));
     assertEquals(expectedErrMessage, this.errContent.toString().trim());
     this.errContent.reset();
   }
