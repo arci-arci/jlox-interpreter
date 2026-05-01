@@ -36,15 +36,31 @@ public class Interpreter implements Expr.Visitor<Object> {
       }
 
       case GREATER: {
+        if (left == null || right == null) {
+          throw new RuntimeError(expr.operator, "Nil is not a valid value during comparison");
+        }
+
         return this.handleGreaterThanOperator(expr.operator, left, right);
       }
       case GREATER_EQUAL: {
+        if (left == null || right == null) {
+          throw new RuntimeError(expr.operator, "Nil is not a valid value during comparison");
+        }
+
         return this.handleGreaterThanOrEqualOperator(expr.operator, left, right);
       }
       case LESS: {
+        if (left == null || right == null) {
+          throw new RuntimeError(expr.operator, "Nil is not a valid value during comparison");
+        }
+
         return this.handleLessThanOperator(expr.operator, left, right);
       }
       case LESS_EQUAL: {
+        if (left == null || right == null) {
+          throw new RuntimeError(expr.operator, "Nil is not a valid value during comparison");
+        }
+
         return this.handleLessThanOrEqualOperator(expr.operator, left, right);
       }
 
