@@ -118,7 +118,7 @@ public class Interpreter implements Expr.Visitor<Object> {
 
     if (obj instanceof Double) {
       double number = (double) obj;
-      return number != 0.0D;
+      return Double.compare(number, 0.0D) == 0;
     }
 
     if (obj instanceof String) {
