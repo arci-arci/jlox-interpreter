@@ -1,5 +1,4 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.List;
@@ -10,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import it.crafting.Expr;
 import it.crafting.Interpreter;
@@ -20,6 +20,8 @@ import it.crafting.Token;
 public class InterpreterTest {
   private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
   private final PrintStream originalOut = System.out;
+  private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
+  private final PrintStream originalErr = System.err;
   private final Interpreter interpreter = new Interpreter();
 
   Expr getExpr(String source) {
@@ -32,11 +34,13 @@ public class InterpreterTest {
 
   @BeforeEach
   void setUpStreams() {
+    System.setErr(new PrintStream(this.errContent));
     System.setOut(new PrintStream(this.outContent));
   }
 
   @AfterEach
   void restoreStreams() {
+    System.setErr(this.originalErr);
     System.setErr(this.originalOut);
   }
 
@@ -108,11 +112,11 @@ public class InterpreterTest {
   @ParameterizedTest
   @DisplayName("should handle string concatenation")
   @CsvSource(textBlock = """
-            EXPECTED,  SOURCE
-            'Hello, World!', '"Hello, " + "World" + "!"'
-            'Hello, Mario', '"Hello" + ", " + "Mario"'
-            'FirstSecond', '"First" + "Second"'
-            'Items: 4', '"Items" + ": " + "4"'
+            EXPECTED,         SOURCE
+            'Hello, World!',  '"Hello, " + "World" + "!"'
+            'Hello, Mario',   '"Hello" + ", " + "Mario"'
+            'FirstSecond',    '"First" + "Second"'
+            'Items: 4',       '"Items" + ": " + "4"'
       """, useHeadersInDisplayName = true)
   void stringConcatenation(String expected, String source) {
     this.interpreter.interpret(this.getExpr(source));
@@ -124,16 +128,51 @@ public class InterpreterTest {
   @ParameterizedTest
   @DisplayName("should be capable of repeate 'n' times a string")
   @CsvSource(textBlock = """
-            EXPECTED,  SOURCE
-            'Hi!Hi!Hi!', '"Hi!" * 3'
-            '11', '"1" * 2'
-            '11222', '("1" * 2) + ("2" * 3)'
+            EXPECTED,     SOURCE
+            'Hi!Hi!Hi!',  '"Hi!" * 3'
+            '11',         '"1" * 2'
+            '11222',      '("1" * 2) + ("2" * 3)'
       """, useHeadersInDisplayName = true)
   void stringRepeate(String expected, String source) {
     this.interpreter.interpret(this.getExpr(source));
     String actual = this.outContent.toString().trim();
 
     assertEquals(expected, actual);
+  }
+
+  @ParameterizedTest
+  @DisplayName("should be capable of repeate 'n' times a string")
+  @CsvSource(textBlock = """
+            EXPECTED,     SOURCE
+            true,         '"apple" < "banana"'
+            false,        '"A" > "B"'
+            true,         '"A" >= "A"'
+            true,         '"apple" > "Banana"'
+            true,         '"Apple" >= "Apple"'
+            false,        '"ORANGE" <= "BANANA"'
+      """, useHeadersInDisplayName = true)
+  void stringCompare(String expected, String source) {
+    this.interpreter.interpret(this.getExpr(source));
+    String actual = this.outContent.toString().trim();
+
+    assertEquals(expected, actual);
+  }
+
+  @Test
+  @DisplayName("should raise an error if multipling a string with a double")
+  void invalidStringRepeate() {
+    String expectedErrMessage = "Cannot repeat a string n times if n is not an integer\n[line 1]";
+    this.interpreter.interpret(this.getExpr(" \"str\" * 3.4 "));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr(" \"str\" * 3.00014 "));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr(" \"str\" * 0.01 "));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
   }
 
   @ParameterizedTest
@@ -207,6 +246,66 @@ public class InterpreterTest {
     String actual = this.outContent.toString().trim();
 
     assertEquals("nil", actual);
+  }
+
+  @Test
+  @DisplayName("should raise an error when adding a number to a string")
+  void invalidAddition() {
+    String expectedErrMessage = "Operands must be two numbers or two strings\n[line 1]";
+    this.interpreter.interpret(this.getExpr("1 + \"2\""));
+
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+  }
+
+  @ParameterizedTest
+  @DisplayName("should raise an error when comparing a number with another type")
+  @ValueSource(strings = {
+      "1 < true", "false >= true", " \"a string\" <= 1 ", "\"nil\" > 1",
+      "false < true", "0 >= \"true\"", " \"a string\" <= !0 ", "(10 * 2) > \"1\"",
+  })
+  void invalidComparisonExprs(String source) {
+    String expectedErrMessage = "Operands must be two numbers or two strings\n[line 1]";
+    this.interpreter.interpret(this.getExpr(source));
+
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+  }
+
+  @ParameterizedTest
+  @DisplayName("should raise an error when using division and subtraction without numbers")
+  @ValueSource(strings = {
+      "1 - true", "false - true", " \"a string\" - 1 ", "nil / 1",
+      "false / true", "-0 - \"true\"", " \"a string\" / !0 ", "(10 * 2) - \"1\"",
+  })
+  void invalidMathExprs(String source) {
+    String expectedErrMessage = "Operands must be numbers\n[line 1]";
+    this.interpreter.interpret(this.getExpr(source));
+
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+  }
+
+  @Test
+  @DisplayName("should raise an error when passing nil during comparison")
+  void nilDuringComparison() {
+    String expectedErrMessage = "Nil is not a valid value during comparison\n[line 1]";
+    this.interpreter.interpret(this.getExpr("nil > 0"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("nil < 0"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("nil >= nil"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("10 > nil"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("10 <= nil"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
   }
 
 }
