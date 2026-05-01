@@ -3,8 +3,12 @@ package it.crafting;
 public class Interpreter implements Expr.Visitor<Object> {
 
   public void interpret(Expr expression) {
-    Object value = this.evaluate(expression);
-    System.out.println(this.stringify(value));
+    try {
+      Object value = this.evaluate(expression);
+      System.out.println(this.stringify(value));
+    } catch (RuntimeError error) {
+      Lox.runtimeError(error);
+    }
   }
 
   @Override
@@ -14,28 +18,36 @@ public class Interpreter implements Expr.Visitor<Object> {
     Object right = this.evaluate(expr.right);
 
     switch (expr.operator.type) {
+
       case PLUS: {
-        return this.handlePlusOperator(left, right);
-      }
-      case MINUS: {
-        return (double) left - (double) right;
+        return this.handlePlusOperator(expr.operator, left, right);
       }
       case STAR: {
-        return this.handleStarOperator(left, right);
+        return this.handleStarOperator(expr.operator, left, right);
+      }
+
+      case MINUS: {
+        this.checkNumberOperands(expr.operator, left, right);
+        return (double) left - (double) right;
       }
       case SLASH: {
+        this.checkNumberOperands(expr.operator, left, right);
         return (double) left / (double) right;
       }
       case GREATER: {
+        this.checkNumberOperands(expr.operator, left, right);
         return (double) left > (double) right;
       }
       case GREATER_EQUAL: {
+        this.checkNumberOperands(expr.operator, left, right);
         return (double) left >= (double) right;
       }
       case LESS: {
+        this.checkNumberOperands(expr.operator, left, right);
         return (double) left < (double) right;
       }
       case LESS_EQUAL: {
+        this.checkNumberOperands(expr.operator, left, right);
         return (double) left <= (double) right;
       }
 
@@ -67,6 +79,7 @@ public class Interpreter implements Expr.Visitor<Object> {
 
     switch (expr.operator.type) {
       case MINUS: {
+        this.checkNumberOperand(expr.operator, right);
         return -(double) right;
       }
       case BANG: {
@@ -75,6 +88,22 @@ public class Interpreter implements Expr.Visitor<Object> {
     }
 
     return null;
+  }
+
+  private void checkNumberOperand(Token operator, Object operand) {
+    if (operand instanceof Double) {
+      return;
+    }
+
+    throw new RuntimeError(operator, "Operand must be a number");
+  }
+
+  private void checkNumberOperands(Token operator, Object left, Object right) {
+    if (left instanceof Double && right instanceof Double) {
+      return;
+    }
+
+    throw new RuntimeError(operator, "Operands must be numbers");
   }
 
   private Object evaluate(Expr expr) {
@@ -103,7 +132,7 @@ public class Interpreter implements Expr.Visitor<Object> {
     return true;
   }
 
-  private Object handlePlusOperator(Object left, Object right) {
+  private Object handlePlusOperator(Token operator, Object left, Object right) {
     if (left instanceof Double && right instanceof Double) {
       return (double) left + (double) right;
     }
@@ -112,10 +141,10 @@ public class Interpreter implements Expr.Visitor<Object> {
       return (String) left + (String) right;
     }
 
-    return null;
+    throw new RuntimeError(operator, "Operands must be two numbers or two strings");
   }
 
-  private Object handleStarOperator(Object left, Object right) {
+  private Object handleStarOperator(Token operator, Object left, Object right) {
     if (left instanceof Double && right instanceof Double) {
       return (double) left * (double) right;
     }
@@ -124,15 +153,16 @@ public class Interpreter implements Expr.Visitor<Object> {
       String text = right.toString();
 
       if (!text.endsWith(".0")) {
-        // Should generate an error "hi" * 3.14 is not valid
-        return null;
+        // Should generate an error when a string
+        // is multiplied with a non integer value
+        throw new RuntimeError(operator, "Cannot repeat a string n times if n is not an integer");
       }
 
       text = text.substring(0, text.length() - 2);
       return ((String) left).repeat(Integer.valueOf(text));
     }
 
-    return null;
+    throw new RuntimeError(operator, "Operands must be two numbers or one string and a number");
   }
 
   private boolean isEqual(Object left, Object right) {

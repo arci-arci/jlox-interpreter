@@ -11,6 +11,7 @@ import java.util.List;
 public class Lox {
   private static final Interpreter interpreter = new Interpreter();
   static boolean hadError = false;
+  static boolean hadRuntimeError = false;
 
   public static void main(String[] args) throws IOException {
     if (args.length > 1) {
@@ -23,6 +24,12 @@ public class Lox {
     }
   }
 
+  static void runtimeError(RuntimeError error) {
+    System.err.println(error.getMessage()
+        + "\n[line " + error.token.line + "]");
+    hadRuntimeError = true;
+  }
+
   private static void runFile(String path) throws IOException {
     byte[] bytes = Files.readAllBytes(Paths.get(path));
     run(new String(bytes, Charset.defaultCharset()));
@@ -30,6 +37,11 @@ public class Lox {
     // Found a syntax error
     if (hadError) {
       System.exit(SysExit.DATA_ERROR.exitCode());
+    }
+
+    // Found a runtime error
+    if (hadRuntimeError) {
+      System.exit(SysExit.INTERNAL_ERROR.exitCode());
     }
   }
 
