@@ -117,6 +117,8 @@ public class InterpreterTest {
             'Hello, Mario',   '"Hello" + ", " + "Mario"'
             'FirstSecond',    '"First" + "Second"'
             'Items: 4',       '"Items" + ": " + "4"'
+            'UserId: 4001',   '"UserId" + ": " + 4001'
+            '20px => Size',   '20 + "px" + " => " + "Size"'
       """, useHeadersInDisplayName = true)
   void stringConcatenation(String expected, String source) {
     this.interpreter.interpret(this.getExpr(source));
@@ -249,12 +251,16 @@ public class InterpreterTest {
   }
 
   @Test
-  @DisplayName("should raise an error when adding a number to a string")
+  @DisplayName("should raise an error when adding a number to null")
   void invalidAddition() {
-    String expectedErrMessage = "Operands must be two numbers or two strings\n[line 1]";
-    this.interpreter.interpret(this.getExpr("1 + \"2\""));
-
+    String expectedErrMessage = "Operands must be numbers or strings\n[line 1]";
+    this.interpreter.interpret(this.getExpr("1 + nil"));
     assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    this.interpreter.interpret(this.getExpr("1 + nil"));
+    assertEquals(expectedErrMessage, this.errContent.toString().trim());
+    this.errContent.reset();
   }
 
   @ParameterizedTest

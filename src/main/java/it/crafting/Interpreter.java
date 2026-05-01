@@ -150,11 +150,31 @@ public class Interpreter implements Expr.Visitor<Object> {
       return (double) left + (double) right;
     }
 
-    if (left instanceof String && right instanceof String) {
-      return (String) left + (String) right;
+    if (left instanceof String) {
+
+      if (right instanceof Double) {
+        String strNumber = right.toString();
+        if (strNumber.endsWith(".0")) {
+          right = strNumber.substring(0, strNumber.length() - 2);
+        }
+      }
+
+      return (String) left + right.toString();
     }
 
-    throw new RuntimeError(operator, "Operands must be two numbers or two strings");
+    if (right instanceof String) {
+
+      if (left instanceof Double) {
+        String strNumber = left.toString();
+        if (strNumber.endsWith(".0")) {
+          left = strNumber.substring(0, strNumber.length() - 2);
+        }
+      }
+
+      return left.toString() + (String) right;
+    }
+
+    throw new RuntimeError(operator, "Operands must be numbers or strings");
   }
 
   private Object handleStarOperator(Token operator, Object left, Object right) {
