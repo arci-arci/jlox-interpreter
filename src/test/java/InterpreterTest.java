@@ -10,8 +10,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.junit.jupiter.params.provider.ValueSources;
 
 import it.crafting.Expr;
 import it.crafting.Interpreter;
@@ -129,6 +127,7 @@ public class InterpreterTest {
             EXPECTED,  SOURCE
             'Hi!Hi!Hi!', '"Hi!" * 3'
             '11', '"1" * 2'
+            '11222', '("1" * 2) + ("2" * 3)'
       """, useHeadersInDisplayName = true)
   void stringRepeate(String expected, String source) {
     this.interpreter.interpret(this.getExpr(source));
@@ -136,4 +135,78 @@ public class InterpreterTest {
 
     assertEquals(expected, actual);
   }
+
+  @ParameterizedTest
+  @DisplayName("should be capable of handling unary expressions with falsy values")
+  @CsvSource(textBlock = """
+            EXPECTED,  SOURCE
+            'false',   '!true'
+            '-10',     '-(10)'
+            'false',   '!!false'
+            'true',    '!0'
+            'true',    '!""'
+            '-0',      '- 0.0'
+      """, useHeadersInDisplayName = true)
+  void unaryExpr(String expected, String source) {
+    this.interpreter.interpret(this.getExpr(source));
+    String actual = this.outContent.toString().trim();
+
+    assertEquals(expected, actual);
+  }
+
+  @ParameterizedTest
+  @DisplayName("should be capable of handling comparison expressions")
+  @CsvSource(textBlock = """
+            EXPECTED,   SOURCE
+            true,       10 > 2
+            true,       2 >= 2
+            false,      10 < 2
+            false,      10 <= 2
+            true,       (0.1 + 0.2) > 0.3
+            false,      (10.0 + 0.1) >= 10.2
+            true,       (1 + 2) - 4 < 0
+            false,      10 / 4 + 3 >= 20 - 4
+            true,       !(10 / 4 + 3 >= 20 - 4)
+      """, useHeadersInDisplayName = true)
+  void comparisonExpressions(boolean expected, String source) {
+    this.interpreter.interpret(this.getExpr(source));
+    String actual = this.outContent.toString().trim();
+
+    assertEquals(expected, Boolean.valueOf(actual));
+  }
+
+  @ParameterizedTest
+  @DisplayName("should be capable of handling equality expressions")
+  @CsvSource(textBlock = """
+            EXPECTED,    SOURCE
+            true,        1 == 1
+            false,       1 == 2
+            true,        1 != 2
+            false,       (0.1 + 0.2) == 0.3
+            true,        true == true
+            true,        true != false
+            false,       false == true
+            true,        (10 / 5) == (4 / 2)
+            false,       (10 + 1 > 2) == (4 < 1)
+            true,        (10 > 2) != (4 < 1)
+            true,        nil == nil
+            false,       nil == 10
+      """, useHeadersInDisplayName = true)
+
+  void equalityExpressions(boolean expected, String source) {
+    this.interpreter.interpret(this.getExpr(source));
+    String actual = this.outContent.toString().trim();
+
+    assertEquals(expected, Boolean.valueOf(actual));
+  }
+
+  @Test
+  @DisplayName("should display 'nil' when passed a null object")
+  void nullObj() {
+    this.interpreter.interpret(this.getExpr("1 + \"a string\""));
+    String actual = this.outContent.toString().trim();
+
+    assertEquals("nil", actual);
+  }
+
 }
