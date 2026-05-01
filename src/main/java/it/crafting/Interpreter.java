@@ -34,21 +34,18 @@ public class Interpreter implements Expr.Visitor<Object> {
         this.checkNumberOperands(expr.operator, left, right);
         return (double) left / (double) right;
       }
+
       case GREATER: {
-        this.checkNumberOperands(expr.operator, left, right);
-        return (double) left > (double) right;
+        return this.handleGreaterThanOperator(expr.operator, left, right);
       }
       case GREATER_EQUAL: {
-        this.checkNumberOperands(expr.operator, left, right);
-        return (double) left >= (double) right;
+        return this.handleGreaterThanOrEqualOperator(expr.operator, left, right);
       }
       case LESS: {
-        this.checkNumberOperands(expr.operator, left, right);
-        return (double) left < (double) right;
+        return this.handleLessThanOperator(expr.operator, left, right);
       }
       case LESS_EQUAL: {
-        this.checkNumberOperands(expr.operator, left, right);
-        return (double) left <= (double) right;
+        return this.handleLessThanOrEqualOperator(expr.operator, left, right);
       }
 
       case BANG_EQUAL: {
@@ -163,6 +160,54 @@ public class Interpreter implements Expr.Visitor<Object> {
     }
 
     throw new RuntimeError(operator, "Operands must be two numbers or one string and a number");
+  }
+
+  private boolean handleLessThanOperator(Token operator, Object left, Object right) {
+    if (left instanceof Double && right instanceof Double) {
+      return (double) left < (double) right;
+    }
+
+    if (left instanceof String && right instanceof String) {
+      return ((String) left).compareTo((String) right) < 0;
+    }
+
+    throw new RuntimeError(operator, "Operands must be two numbers or two strings");
+  }
+
+  private Object handleLessThanOrEqualOperator(Token operator, Object left, Object right) {
+    if (left instanceof Double && right instanceof Double) {
+      return (double) left <= (double) right;
+    }
+
+    if (left instanceof String && right instanceof String) {
+      return ((String) left).compareTo((String) right) <= 0;
+    }
+
+    throw new RuntimeError(operator, "Operands must be two numbers or two strings");
+  }
+
+  private boolean handleGreaterThanOperator(Token operator, Object left, Object right) {
+    if (left instanceof Double && right instanceof Double) {
+      return (double) left > (double) right;
+    }
+
+    if (left instanceof String && right instanceof String) {
+      return ((String) left).compareTo((String) right) > 0;
+    }
+
+    throw new RuntimeError(operator, "Operands must be two numbers or two strings");
+  }
+
+  private Object handleGreaterThanOrEqualOperator(Token operator, Object left, Object right) {
+    if (left instanceof Double && right instanceof Double) {
+      return (double) left >= (double) right;
+    }
+
+    if (left instanceof String && right instanceof String) {
+      return ((String) left).compareTo((String) right) >= 0;
+    }
+
+    throw new RuntimeError(operator, "Operands must be two numbers or two strings");
   }
 
   private boolean isEqual(Object left, Object right) {
