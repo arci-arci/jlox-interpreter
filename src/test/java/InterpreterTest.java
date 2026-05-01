@@ -201,9 +201,9 @@ public class InterpreterTest {
   }
 
   @Test
-  @DisplayName("should display 'nil' when passed a null object")
+  @DisplayName("should display 'nil'")
   void nullObj() {
-    this.interpreter.interpret(this.getExpr("1 + \"a string\""));
+    this.interpreter.interpret(this.getExpr("nil"));
     String actual = this.outContent.toString().trim();
 
     assertEquals("nil", actual);
