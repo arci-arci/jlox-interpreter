@@ -20,6 +20,7 @@ public class Interpreter implements Expr.Visitor<Object> {
     switch (expr.operator.type) {
 
       case PLUS: {
+        this.checkNil(expr.operator, left, right);
         return this.handlePlusOperator(expr.operator, left, right);
       }
       case STAR: {
@@ -36,31 +37,19 @@ public class Interpreter implements Expr.Visitor<Object> {
       }
 
       case GREATER: {
-        if (left == null || right == null) {
-          throw new RuntimeError(expr.operator, "Nil is not a valid value during comparison");
-        }
-
+        this.checkNil(expr.operator, left, right);
         return this.handleGreaterThanOperator(expr.operator, left, right);
       }
       case GREATER_EQUAL: {
-        if (left == null || right == null) {
-          throw new RuntimeError(expr.operator, "Nil is not a valid value during comparison");
-        }
-
+        this.checkNil(expr.operator, left, right);
         return this.handleGreaterThanOrEqualOperator(expr.operator, left, right);
       }
       case LESS: {
-        if (left == null || right == null) {
-          throw new RuntimeError(expr.operator, "Nil is not a valid value during comparison");
-        }
-
+        this.checkNil(expr.operator, left, right);
         return this.handleLessThanOperator(expr.operator, left, right);
       }
       case LESS_EQUAL: {
-        if (left == null || right == null) {
-          throw new RuntimeError(expr.operator, "Nil is not a valid value during comparison");
-        }
-
+        this.checkNil(expr.operator, left, right);
         return this.handleLessThanOrEqualOperator(expr.operator, left, right);
       }
 
@@ -273,5 +262,13 @@ public class Interpreter implements Expr.Visitor<Object> {
     }
 
     return obj.toString();
+  }
+
+  private void checkNil(Token operator, Object left, Object right) {
+    if (left != null && right != null) {
+      return;
+    }
+
+    throw new RuntimeError(operator, "Nil is not a valid value during comparison");
   }
 }
