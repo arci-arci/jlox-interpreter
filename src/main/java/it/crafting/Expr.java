@@ -26,6 +26,19 @@ public abstract class Expr {
       this.right = right;
     }
 
+    public Expr getLeft() {
+      return this.left;
+    }
+
+    public Token getOperator() {
+      return this.operator;
+    }
+
+    public Expr getRight() {
+      return this.right;
+    }
+
+
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitBinaryExpr(this);
@@ -39,6 +52,11 @@ public abstract class Expr {
       this.expression = expression;
     }
 
+    public Expr getExpression() {
+      return this.expression;
+    }
+
+
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitGroupingExpr(this);
@@ -51,6 +69,11 @@ public abstract class Expr {
     public Literal(Object value) {
       this.value = value;
     }
+
+    public Object getValue() {
+      return this.value;
+    }
+
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -66,6 +89,15 @@ public abstract class Expr {
       this.operator = operator;
       this.right = right;
     }
+
+    public Token getOperator() {
+      return this.operator;
+    }
+
+    public Expr getRight() {
+      return this.right;
+    }
+
 
     @Override
     <R> R accept(Visitor<R> visitor) {

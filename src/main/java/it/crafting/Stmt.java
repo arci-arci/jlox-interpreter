@@ -18,6 +18,11 @@ public abstract class Stmt {
       this.expression = expression;
     }
 
+    public Expr getExpression() {
+      return this.expression;
+    }
+
+
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitExpressionStmt(this);
@@ -30,6 +35,11 @@ public abstract class Stmt {
     public Print(Expr expression) {
       this.expression = expression;
     }
+
+    public Expr getExpression() {
+      return this.expression;
+    }
+
 
     @Override
     <R> R accept(Visitor<R> visitor) {
