@@ -1,14 +1,31 @@
 package it.crafting;
 
-public class Interpreter implements Expr.Visitor<Object> {
+import java.util.List;
 
-  public void interpret(Expr expression) {
+public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
+
+  public void interpret(List<Stmt> statements) {
     try {
-      Object value = this.evaluate(expression);
-      System.out.println(this.stringify(value));
+      for (Stmt statement : statements) {
+        this.execute(statement);
+      }
     } catch (RuntimeError error) {
       Lox.runtimeError(error);
     }
+  }
+
+  @Override
+  public Void visitExpressionStmt(Stmt.Expression stmt) {
+    this.evaluate(stmt.expression);
+    return null;
+  }
+
+  @Override
+  public Void visitPrintStmt(Stmt.Print stmt) {
+    Object value = this.evaluate(stmt.expression);
+    System.out.println(this.stringify(value));
+
+    return null;
   }
 
   @Override
@@ -90,6 +107,10 @@ public class Interpreter implements Expr.Visitor<Object> {
     }
 
     return null;
+  }
+
+  private void execute(Stmt statement) {
+    statement.accept(this);
   }
 
   private void checkNumberOperand(Token operator, Object operand) {
