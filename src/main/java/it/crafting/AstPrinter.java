@@ -1,11 +1,17 @@
 package it.crafting;
 
-public class AstPrinter implements Expr.Visitor<String> {
+public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
   public String print(Expr expr) {
     // I pass "this" (the AstPrinter instance) to accept
     // because I want to recursively print the tree
     return expr.accept(this);
+  }
+
+  public String print(Stmt stmt) {
+    // I pass "this" (the AstPrinter instance) to accept
+    // because I want to recursively print the tree
+    return stmt.accept(this);
   }
 
   @Override
@@ -30,6 +36,16 @@ public class AstPrinter implements Expr.Visitor<String> {
   @Override
   public String visitUnaryExpr(Expr.Unary expr) {
     return this.parenthesize(expr.operator.lexem, expr.right);
+  }
+
+  @Override
+  public String visitExpressionStmt(Stmt.Expression stmt) {
+    return stmt.expression.accept(this);
+  }
+
+  @Override
+  public String visitPrintStmt(Stmt.Print stmt) {
+    return stmt.expression.accept(this);
   }
 
   private String parenthesize(String name, Expr... exprs) {
