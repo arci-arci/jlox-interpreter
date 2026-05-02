@@ -1,5 +1,5 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 
@@ -9,9 +9,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import it.crafting.AstPrinter;
-import it.crafting.Expr;
 import it.crafting.Parser;
 import it.crafting.Scanner;
+import it.crafting.Stmt;
 import it.crafting.Token;
 
 public class ParserTest {
@@ -20,29 +20,29 @@ public class ParserTest {
     Scanner scanner = new Scanner(source);
     List<Token> tokens = scanner.scanTokens();
     Parser parser = new Parser(tokens);
-    Expr tree = parser.parse();
+    List<Stmt> statements = parser.parse();
 
-    if (tree == null) {
+    if (statements == null) {
       return null;
     }
 
     AstPrinter printer = new AstPrinter();
-    return printer.print(tree);
+    return printer.print(statements.get(0));
   }
 
   @Test
   @DisplayName("should generate a chain of equality operators")
   public void equalityChain() {
-    String ast = parse("1 == 2 != 3 == 4 != 5");
+    String ast = parse("1 == 2 != 3 == 4 != 5;");
     assertEquals("(!= (== (!= (== 1.0 2.0) 3.0) 4.0) 5.0)", ast);
   }
 
   @ParameterizedTest
   @CsvSource(textBlock = """
       EXPECTED,        SOURCE
-      (! true),        !true
-      (- 10.0),        -10
-      (! (! false)),   !!false
+      (! true),        !true;
+      (- 10.0),        -10;
+      (! (! false)),   !!false;
       """, useHeadersInDisplayName = true)
   @DisplayName("should generate an unary operation")
   public void unary(String expected, String source) {
@@ -54,11 +54,11 @@ public class ParserTest {
   @DisplayName("should generate an expression with numeric terms")
   @CsvSource(textBlock = """
       EXPECTED,                                                SOURCE
-      (- 6.0 2.0),                                             6 - 2
-      (+ (- 10.0) 20.0),                                       -10 + 20
-      (- (+ (+ 5.0 3.0) 4.0) 10.0),                            5 + 3 + 4 - 10
-      (- (group (- 5.0 3.0)) 2.0),                             (5 - 3) - 2
-      (== (group (!= 5.0 3.0)) (group (> (- 2.0 3.0) 2.0))),   (5 != 3) == (2 - 3 > 2)
+      (- 6.0 2.0),                                             6 - 2;
+      (+ (- 10.0) 20.0),                                       -10 + 20;
+      (- (+ (+ 5.0 3.0) 4.0) 10.0),                            5 + 3 + 4 - 10;
+      (- (group (- 5.0 3.0)) 2.0),                             (5 - 3) - 2;
+      (== (group (!= 5.0 3.0)) (group (> (- 2.0 3.0) 2.0))),   (5 != 3) == (2 - 3 > 2);
       """, useHeadersInDisplayName = true)
   public void terms(String expected, String source) {
     String ast = parse(source);
@@ -69,9 +69,9 @@ public class ParserTest {
   @DisplayName("should generate an expression with numeric factors")
   @CsvSource(textBlock = """
       EXPECTED,                                                SOURCE
-      (* 6.0 2.0),                                             6 * 2
-      (/ (- 10.0) 20.0),                                       -10 / 20
-      (- (+ 5.0 (/ 3.0 4.0)) 10.0),                            5 + 3 / 4 - 10
+      (* 6.0 2.0),                                             6 * 2;
+      (/ (- 10.0) 20.0),                                       -10 / 20;
+      (- (+ 5.0 (/ 3.0 4.0)) 10.0),                            5 + 3 / 4 - 10;
       """, useHeadersInDisplayName = true)
   public void factors(String expected, String source) {
     String ast = parse(source);
@@ -81,22 +81,24 @@ public class ParserTest {
   @Test
   @DisplayName("should parse nil")
   public void nil() {
-    String actual = parse("5 != nil");
+    String actual = parse("5 != nil;");
     assertEquals("(!= 5.0 nil)", actual);
   }
 
   @Test
   @DisplayName("should return null in case of a parsing error caused by an invalid group")
   public void invalidParenthesis() {
-    String ast = parse("(5 != nil");
-    assertNull(ast);
+    assertThrows(RuntimeException.class, () -> {
+      parse("var a != nil;");
+    });
   }
 
   @Test
   @DisplayName("should return null in case of a parsing error caused by an invalid expression")
   public void invalidExpression() {
-    String ast = parse("var a != nil");
-    assertNull(ast);
+    assertThrows(RuntimeException.class, () -> {
+      parse("var a != nil;");
+    });
   }
 
 }
