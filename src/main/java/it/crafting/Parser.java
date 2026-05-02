@@ -1,5 +1,6 @@
 package it.crafting;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Parser {
@@ -13,12 +14,34 @@ public class Parser {
     this.tokens = tokens;
   }
 
-  public Expr parse() {
-    try {
-      return this.expression();
-    } catch (ParseError e) {
-      return null;
+  public List<Stmt> parse() {
+    List<Stmt> statements = new ArrayList<>();
+    while (!this.isAtEnd()) {
+      statements.add(this.statement());
     }
+
+    return statements;
+  }
+
+  private Stmt statement() {
+    if (this.match(TokenType.PRINT)) {
+      return this.printStatement();
+    }
+
+    return this.expressionStatement();
+  }
+
+  private Stmt printStatement() {
+    Expr expression = this.expression();
+    this.consume(TokenType.SEMICOLON, "Expected ; after value");
+
+    return new Stmt.Print(expression);
+  }
+
+  private Stmt expressionStatement() {
+    Expr expression = this.expression();
+    this.consume(TokenType.SEMICOLON, "Expected ; after value");
+    return new Stmt.Expression(expression);
   }
 
   private Expr expression() {
