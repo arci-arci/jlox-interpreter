@@ -3,6 +3,7 @@ package it.crafting;
 import java.util.List;
 
 public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
+  private Environment environment = new Environment();
 
   public void interpret(List<Stmt> statements) {
     try {
@@ -26,6 +27,22 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
     System.out.println(this.stringify(value));
 
     return null;
+  }
+
+  @Override
+  public Void visitVarStmt(Stmt.Var stmt) {
+    Object val = null;
+    if (stmt.initializer != null) {
+      val = this.evaluate(stmt.initializer);
+    }
+
+    this.environment.define(stmt.name.lexem, val);
+    return null;
+  }
+
+  @Override
+  public Object visitVariableExpr(Expr.Variable expr) {
+    return this.environment.get(expr.name);
   }
 
   @Override
@@ -292,4 +309,5 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
 
     throw new RuntimeError(operator, "Nil is not a valid value during comparison");
   }
+
 }
