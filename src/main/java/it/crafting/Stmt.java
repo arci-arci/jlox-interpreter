@@ -9,6 +9,8 @@ public abstract class Stmt {
     R visitExpressionStmt(Expression stmt);
 
     R visitPrintStmt(Print stmt);
+
+    R visitVarStmt(Var stmt);
   }
 
   public static class Expression extends Stmt {
@@ -44,6 +46,30 @@ public abstract class Stmt {
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitPrintStmt(this);
+    }
+  }
+
+  public static class Var extends Stmt {
+    final Token name;
+    final Expr initializer;
+
+    public Var(Token name, Expr initializer) {
+      this.name = name;
+      this.initializer = initializer;
+    }
+
+    public Token getName() {
+      return this.name;
+    }
+
+    public Expr getInitializer() {
+      return this.initializer;
+    }
+
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitVarStmt(this);
     }
   }
 
