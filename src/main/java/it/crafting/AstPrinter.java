@@ -45,7 +45,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
   @Override
   public String visitPrintStmt(Stmt.Print stmt) {
-    return stmt.expression.accept(this);
+    return "[print " + stmt.expression.accept(this) + "]";
   }
 
   private String parenthesize(String name, Expr... exprs) {
