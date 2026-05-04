@@ -307,7 +307,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
       return;
     }
 
-    throw new RuntimeError(operator, "Nil is not a valid value during comparison");
+    throw new RuntimeError(operator, "Nil is not a valid value for " + operator.lexem + " operation");
   }
 
 }
