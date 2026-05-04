@@ -38,15 +38,14 @@ public class Parser {
 
   private Stmt varDeclaration() {
     Token idName = this.consume(TokenType.IDENTIFIER, "Expected variable name");
+    Expr initializer = null;
 
     if (this.match(TokenType.EQUAL)) {
-      Expr initializer = this.expression();
-      this.consume(TokenType.SEMICOLON, "Expected ; after variable declaration");
-
-      return new Stmt.Var(idName, initializer);
+      initializer = this.expression();
     }
 
-    return new Stmt.Var(idName, null);
+    this.consume(TokenType.SEMICOLON, "Expected ; after variable declaration");
+    return new Stmt.Var(idName, initializer);
   }
 
   private Stmt statement() {
