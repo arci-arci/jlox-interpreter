@@ -101,4 +101,11 @@ public class ParserTest {
     });
   }
 
+  @Test
+  @DisplayName("should generate a print statement")
+  public void printStatement() {
+    String ast = parse("print 1 + 2 + 3;");
+    assertEquals("[print (+ (+ 1.0 2.0) 3.0)]", ast);
+  }
+
 }
