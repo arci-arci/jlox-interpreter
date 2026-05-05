@@ -8,6 +8,11 @@ print "------------------------------";
 
 // Creating global variables
 
-var a = 10;
-var b = 20;
-print "a + b = " + (a + b);
+var global = 10;
+print "global => " + (global);
+
+global = "new val";
+print "global => " + (global);
+
+var global = 2.0;
+print "Redefined global => " + (global);
