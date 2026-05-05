@@ -70,7 +70,25 @@ public class Parser {
   }
 
   private Expr expression() {
-    return this.equality();
+    return this.assignment();
+  }
+
+  private Expr assignment() {
+    Expr expr = this.equality();
+
+    if (this.match(TokenType.EQUAL)) {
+      Token equals = this.previous();
+      Expr value = this.assignment();
+
+      if (expr instanceof Expr.Variable) {
+        Token varName = ((Expr.Variable) expr).name;
+        return new Expr.Assign(varName, value);
+      }
+
+      this.error(equals, "Invalid assignment");
+    }
+
+    return expr;
   }
 
   private Expr equality() {

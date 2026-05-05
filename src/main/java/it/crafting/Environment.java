@@ -17,4 +17,13 @@ public class Environment {
 
     throw new RuntimeError(name, "Undefined variable '" + name.lexem + "'");
   }
+
+  public void assign(Token name, Object value) {
+    if (this.values.containsKey(name.lexem)) {
+      this.values.put(name.lexem, value);
+      return;
+    }
+
+    throw new RuntimeError(name, "Undefined variable '" + name.lexem + "'");
+  }
 }
