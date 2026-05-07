@@ -63,4 +63,47 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     builder.append(")");
     return builder.toString();
   }
+
+  @Override
+  public String visitVarStmt(Stmt.Var stmt) {
+    String initializer = "nil";
+
+    if (stmt.initializer != null) {
+      initializer = stmt.initializer.accept(this);
+    }
+
+    return "[var " + stmt.name.lexem + " = " + initializer + "]";
+  }
+
+  @Override
+  public String visitVariableExpr(Expr.Variable expr) {
+    return "[var (" + expr.name.toString() + ")]";
+  }
+
+  @Override
+  public String visitAssignExpr(Expr.Assign expr) {
+    String v = expr.value.accept(this);
+    return "[assign " + expr.name.lexem + " = " + v + "]";
+  }
+
+  @Override
+  public String visitBlockStmt(Stmt.Block stmt) {
+    StringBuilder builder = new StringBuilder();
+
+    builder.append("{");
+
+    for (Stmt statement : stmt.statements) {
+
+      // I pass "this" (the AstPrinter instance) to accept
+      // because I want to recursively print the tree
+      builder.append(" ").append(statement.accept(this));
+    }
+
+    if (stmt.statements.size() > 0) {
+      builder.append(" ");
+    }
+
+    builder.append("}");
+    return builder.toString();
+  }
 }
