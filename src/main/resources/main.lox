@@ -16,3 +16,27 @@ print "global => " + (global);
 
 var global = 2.0;
 print "Redefined global => " + (global);
+
+print "------------------------------";
+
+// Block scope
+
+var a = "global a";
+var b = "global b";
+var c = "global c";
+{
+  var a = "outer a";
+  var b = "outer b";
+  {
+    var a = "inner a";
+    print a;
+    print b;
+    print c;
+  }
+  print a;
+  print b;
+  print c;
+}
+print a;
+print b;
+print c;
