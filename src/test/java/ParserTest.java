@@ -1,8 +1,12 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.util.List;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,10 +17,23 @@ import it.crafting.Parser;
 import it.crafting.Scanner;
 import it.crafting.Stmt;
 import it.crafting.Token;
+import it.crafting.TokenType;
 
 public class ParserTest {
+  private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
+  private final PrintStream originalErr = System.err;
 
-  String parse(String source) {
+  @BeforeEach
+  void setUpStreams() {
+    System.setErr(new PrintStream(errContent));
+  }
+
+  @AfterEach
+  void restoreStreams() {
+    System.setErr(originalErr);
+  }
+
+  List<Stmt> parse(String source) {
     Scanner scanner = new Scanner(source);
     List<Token> tokens = scanner.scanTokens();
     Parser parser = new Parser(tokens);
@@ -26,14 +43,20 @@ public class ParserTest {
       return null;
     }
 
+    return statements;
+  }
+
+  String get(List<Stmt> list, int idx) {
+    Stmt stmt = list.get(idx);
+
     AstPrinter printer = new AstPrinter();
-    return printer.print(statements.get(0));
+    return printer.print(stmt);
   }
 
   @Test
   @DisplayName("should generate a chain of equality operators")
   public void equalityChain() {
-    String ast = parse("1 == 2 != 3 == 4 != 5;");
+    String ast = get(parse("1 == 2 != 3 == 4 != 5;"), 0);
     assertEquals("(!= (== (!= (== 1.0 2.0) 3.0) 4.0) 5.0)", ast);
   }
 
@@ -46,7 +69,7 @@ public class ParserTest {
       """, useHeadersInDisplayName = true)
   @DisplayName("should generate an unary operation")
   public void unary(String expected, String source) {
-    String ast = parse(source);
+    String ast = get(parse(source), 0);
     assertEquals(expected, ast);
   }
 
@@ -61,7 +84,7 @@ public class ParserTest {
       (== (group (!= 5.0 3.0)) (group (> (- 2.0 3.0) 2.0))),   (5 != 3) == (2 - 3 > 2);
       """, useHeadersInDisplayName = true)
   public void terms(String expected, String source) {
-    String ast = parse(source);
+    String ast = get(parse(source), 0);
     assertEquals(expected, ast);
   }
 
@@ -74,14 +97,14 @@ public class ParserTest {
       (- (+ 5.0 (/ 3.0 4.0)) 10.0),                            5 + 3 / 4 - 10;
       """, useHeadersInDisplayName = true)
   public void factors(String expected, String source) {
-    String ast = parse(source);
+    String ast = get(parse(source), 0);
     assertEquals(expected, ast);
   }
 
   @Test
   @DisplayName("should parse nil")
   public void nil() {
-    String actual = parse("5 != nil;");
+    String actual = get(parse("5 != nil;"), 0);
     assertEquals("(!= 5.0 nil)", actual);
   }
 
@@ -89,7 +112,7 @@ public class ParserTest {
   @DisplayName("should return null in case of a parsing error caused by an invalid group")
   public void invalidParenthesis() {
     assertThrows(RuntimeException.class, () -> {
-      parse("var a != nil;");
+      get(parse("var a != nil;"), 0);
     });
   }
 
@@ -97,15 +120,127 @@ public class ParserTest {
   @DisplayName("should return null in case of a parsing error caused by an invalid expression")
   public void invalidExpression() {
     assertThrows(RuntimeException.class, () -> {
-      parse("var a != nil;");
+      get(parse("var a != nil;"), 0);
     });
   }
 
   @Test
   @DisplayName("should generate a print statement")
   public void printStatement() {
-    String ast = parse("print 1 + 2 + 3;");
+    String ast = get(parse("print 1 + 2 + 3;"), 0);
     assertEquals("[print (+ (+ 1.0 2.0) 3.0)]", ast);
   }
 
+  @Test
+  @DisplayName("should generate a variable declaration")
+  public void varDeclaration() {
+    String ast = get(parse("var alpha;"), 0);
+    assertEquals("[var alpha = nil]", ast);
+
+    ast = get(parse("var alpha = 0.01;"), 0);
+    assertEquals("[var alpha = 0.01]", ast);
+  }
+
+  @Test
+  @DisplayName("should raise an error for invalid variable declaration")
+  public void invalidVarDeclaration() {
+    assertThrows(RuntimeException.class, () -> {
+      get(parse("var alpha"), 0);
+    });
+
+    assertThrows(RuntimeException.class, () -> {
+      get(parse("var alpha = 0.01"), 0);
+    });
+
+    assertThrows(RuntimeException.class, () -> {
+      get(parse("let alpha = 0.01;"), 0);
+    });
+  }
+
+  @Test
+  @DisplayName("should create a variable expression")
+  public void identifierCreation() {
+    Token t = new Token(TokenType.IDENTIFIER, "alpha", null, 1);
+    String ast = get(parse("alpha;"), 0);
+    assertEquals("[var (" + t.toString() + ")]", ast);
+  }
+
+  @Test
+  @DisplayName("should create an assign expression")
+  public void assignExpr() {
+    List<Stmt> stmt = parse("var alpha;\nalpha = 42;\nalpha = true;\nalpha = \"hello!\";");
+    String ast = get(stmt, 1);
+    assertEquals("[assign alpha = 42.0]", ast);
+
+    ast = get(stmt, 2);
+    assertEquals("[assign alpha = true]", ast);
+
+    ast = get(stmt, 3);
+    assertEquals("[assign alpha = hello!]", ast);
+  }
+
+  @Test
+  @DisplayName("should show an error when creating a wrong assignmet expression")
+  public void wrongAssignmentExpr() {
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("var alpha =;");
+      get(stmt, 0);
+    });
+
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("\"alpha\" =;");
+      get(stmt, 0);
+    });
+
+    this.errContent.reset();
+    String expectedError = "[line 1] Error at '=': Invalid assignment";
+    List<Stmt> stmt = parse("\"alpha\" = 1.0;");
+
+    get(stmt, 0);
+    assertEquals(expectedError, this.errContent.toString().trim());
+  }
+
+  @Test
+  @DisplayName("should handle empty block statement")
+  public void emptyBlock() {
+    List<Stmt> stmt = parse("{}");
+    String ast = get(stmt, 0);
+    assertEquals("{}", ast);
+  }
+
+  @Test
+  @DisplayName("should handle a block with one statement")
+  public void blockWithOneStatemet() {
+    List<Stmt> stmt = parse("{print 1.0;}");
+    String ast = get(stmt, 0);
+    assertEquals("{ [print 1.0] }", ast);
+  }
+
+  @Test
+  @DisplayName("should handle a block with multiple statements")
+  public void blockWithMultipleStatement() {
+    List<Stmt> stmt = parse("{print 1.0;\nvar a = 1.0;}");
+    String ast = get(stmt, 0);
+    assertEquals("{ [print 1.0] [var a = 1.0] }", ast);
+  }
+
+  @Test
+  @DisplayName("should handle a block with multiple blocks")
+  public void blockWithMultipleBlocks() {
+    List<Stmt> stmt = parse("{print 1.0;\n{var a = 1.0;}}");
+    String ast = get(stmt, 0);
+    assertEquals("{ [print 1.0] { [var a = 1.0] } }", ast);
+  }
+
+  @Test
+  @DisplayName("should raise an error when")
+  public void blockNotClosed() {
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("{print 1.0;\n{var a = 1.0;}");
+      get(stmt, 0);
+    });
+
+    String expectedError = "[line 2] Error at end: Expected '}' after block";
+    assertEquals(expectedError, this.errContent.toString().trim());
+  }
 }
