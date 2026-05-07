@@ -53,7 +53,24 @@ public class Parser {
       return this.printStatement();
     }
 
+    if (this.match(TokenType.LEFT_BRACE)) {
+      List<Stmt> statements = this.block();
+      return new Stmt.Block(statements);
+    }
+
     return this.expressionStatement();
+  }
+
+  private List<Stmt> block() {
+    List<Stmt> statements = new ArrayList<>();
+
+    while (!this.check(TokenType.RIGHT_BRACE) && !this.isAtEnd()) {
+      Stmt statement = this.declaration();
+      statements.add(statement);
+    }
+
+    this.consume(TokenType.RIGHT_BRACE, "Expected '}' after block");
+    return statements;
   }
 
   private Stmt printStatement() {

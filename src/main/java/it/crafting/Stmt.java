@@ -6,11 +6,31 @@ public abstract class Stmt {
   abstract <R> R accept(Visitor<R> visitor);
 
   interface Visitor<R> {
+    R visitBlockStmt(Block stmt);
+
     R visitExpressionStmt(Expression stmt);
 
     R visitPrintStmt(Print stmt);
 
     R visitVarStmt(Var stmt);
+  }
+
+  public static class Block extends Stmt {
+    final List<Stmt> statements;
+
+    public Block(List<Stmt> statements) {
+      this.statements = statements;
+    }
+
+    public List<Stmt> getStatements() {
+      return this.statements;
+    }
+
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitBlockStmt(this);
+    }
   }
 
   public static class Expression extends Stmt {
