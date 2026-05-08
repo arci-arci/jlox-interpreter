@@ -24,10 +24,6 @@ public abstract class Stmt {
       this.statements = statements;
     }
 
-    public List<Stmt> getStatements() {
-      return this.statements;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -40,10 +36,6 @@ public abstract class Stmt {
 
     public Expression(Expr expression) {
       this.expression = expression;
-    }
-
-    public Expr getExpression() {
-      return this.expression;
     }
 
 
@@ -64,18 +56,6 @@ public abstract class Stmt {
       this.elseBranch = elseBranch;
     }
 
-    public Expr getCondition() {
-      return this.condition;
-    }
-
-    public Stmt getThenBranch() {
-      return this.thenBranch;
-    }
-
-    public Stmt getElseBranch() {
-      return this.elseBranch;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -88,10 +68,6 @@ public abstract class Stmt {
 
     public Print(Expr expression) {
       this.expression = expression;
-    }
-
-    public Expr getExpression() {
-      return this.expression;
     }
 
 
@@ -108,14 +84,6 @@ public abstract class Stmt {
     public Var(Token name, Expr initializer) {
       this.name = name;
       this.initializer = initializer;
-    }
-
-    public Token getName() {
-      return this.name;
-    }
-
-    public Expr getInitializer() {
-      return this.initializer;
     }
 
 

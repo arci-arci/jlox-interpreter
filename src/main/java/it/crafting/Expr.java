@@ -28,14 +28,6 @@ public abstract class Expr {
       this.value = value;
     }
 
-    public Token getName() {
-      return this.name;
-    }
-
-    public Expr getValue() {
-      return this.value;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -54,18 +46,6 @@ public abstract class Expr {
       this.right = right;
     }
 
-    public Expr getLeft() {
-      return this.left;
-    }
-
-    public Token getOperator() {
-      return this.operator;
-    }
-
-    public Expr getRight() {
-      return this.right;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -80,10 +60,6 @@ public abstract class Expr {
       this.expression = expression;
     }
 
-    public Expr getExpression() {
-      return this.expression;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -96,10 +72,6 @@ public abstract class Expr {
 
     public Literal(Object value) {
       this.value = value;
-    }
-
-    public Object getValue() {
-      return this.value;
     }
 
 
@@ -118,14 +90,6 @@ public abstract class Expr {
       this.right = right;
     }
 
-    public Token getOperator() {
-      return this.operator;
-    }
-
-    public Expr getRight() {
-      return this.right;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -138,10 +102,6 @@ public abstract class Expr {
 
     public Variable(Token name) {
       this.name = name;
-    }
-
-    public Token getName() {
-      return this.name;
     }
 
 
