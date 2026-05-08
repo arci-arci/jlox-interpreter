@@ -79,7 +79,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
   public String visitIfStmt(Stmt.If stmt) {
     String condition = this.print(stmt.condition);
     String thenBranch = this.print(stmt.thenBranch);
-    String ifClause = "if (" + condition + ") " + thenBranch + ";";
+    String ifClause = "if " + condition + thenBranch + ";";
 
     if (stmt.elseBranch != null) {
       String elseBranch = this.print(stmt.elseBranch);
