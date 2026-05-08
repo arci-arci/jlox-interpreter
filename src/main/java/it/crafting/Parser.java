@@ -58,6 +58,10 @@ public class Parser {
       return new Stmt.Block(statements);
     }
 
+    if (this.match(TokenType.IF)) {
+      return this.ifStatement();
+    }
+
     return this.expressionStatement();
   }
 
@@ -78,6 +82,21 @@ public class Parser {
     this.consume(TokenType.SEMICOLON, "Expected ; after value");
 
     return new Stmt.Print(expression);
+  }
+
+  private Stmt.If ifStatement() {
+    this.consume(TokenType.LEFT_PAREN, "Expected '(' after if");
+    Expr condition = this.expression();
+    this.consume(TokenType.RIGHT_PAREN, "Expected ')' after if condition");
+
+    Stmt thenBranch = this.statement();
+    Stmt elseBranch = null;
+
+    if (this.match(TokenType.ELSE)) {
+      elseBranch = this.statement();
+    }
+
+    return new Stmt.If(condition, thenBranch, elseBranch);
   }
 
   private Stmt expressionStatement() {
