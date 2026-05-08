@@ -50,3 +50,14 @@ var a = 1;
   var a = a + 2;
   print a;
 }
+
+print "------------------------------";
+
+// if-then-else
+
+var age = 18;
+if (age >= 18) {
+  print "You can drink!";
+} else {
+  print "You can't drink :(";
+}
