@@ -76,8 +76,6 @@ public class GenerateAst {
       writer.println("    final " + type + " " + name + ";");
     }
 
-    writer.println();
-
     // Build constructor
     writer.println("    public " + className + "(" + fields + ") {");
 
@@ -89,7 +87,6 @@ public class GenerateAst {
     }
 
     writer.println("    }"); // Close constructor body
-    writer.println();
 
     // Visitor pattern
     writer.println();
