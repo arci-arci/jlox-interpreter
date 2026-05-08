@@ -19,6 +19,7 @@ public abstract class Stmt {
 
   public static class Block extends Stmt {
     final List<Stmt> statements;
+
     public Block(List<Stmt> statements) {
       this.statements = statements;
     }
@@ -31,6 +32,7 @@ public abstract class Stmt {
 
   public static class Expression extends Stmt {
     final Expr expression;
+
     public Expression(Expr expression) {
       this.expression = expression;
     }
@@ -45,6 +47,7 @@ public abstract class Stmt {
     final Expr condition;
     final Stmt thenBranch;
     final Stmt elseBranch;
+
     public If(Expr condition, Stmt thenBranch, Stmt elseBranch) {
       this.condition = condition;
       this.thenBranch = thenBranch;
@@ -59,6 +62,7 @@ public abstract class Stmt {
 
   public static class Print extends Stmt {
     final Expr expression;
+
     public Print(Expr expression) {
       this.expression = expression;
     }
@@ -72,6 +76,7 @@ public abstract class Stmt {
   public static class Var extends Stmt {
     final Token name;
     final Expr initializer;
+
     public Var(Token name, Expr initializer) {
       this.name = name;
       this.initializer = initializer;
