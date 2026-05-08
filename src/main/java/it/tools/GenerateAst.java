@@ -91,21 +91,6 @@ public class GenerateAst {
     writer.println("    }"); // Close constructor body
     writer.println();
 
-    // Getters
-    for (String field : fieldList) {
-      String[] fieldData = field.split(" ");
-      String type = fieldData[0].trim();
-      String name = fieldData[1].trim();
-      String capitalName = name.substring(0, 1).toUpperCase() + name.substring(1);
-
-      // getter
-      writer.println("    public " + type + " get" + capitalName + "() {");
-      writer.println("      return this." + name + ";");
-      writer.println("    }"); // Close getter body
-
-      writer.println();
-    }
-
     // Visitor pattern
     writer.println();
     writer.println("    @Override");
