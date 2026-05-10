@@ -14,6 +14,8 @@ public abstract class Expr {
 
     R visitLiteralExpr(Literal expr);
 
+    R visitLogicalExpr(Logical expr);
+
     R visitUnaryExpr(Unary expr);
 
     R visitVariableExpr(Variable expr);
@@ -27,15 +29,6 @@ public abstract class Expr {
       this.name = name;
       this.value = value;
     }
-
-    public Token getName() {
-      return this.name;
-    }
-
-    public Expr getValue() {
-      return this.value;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -54,19 +47,6 @@ public abstract class Expr {
       this.right = right;
     }
 
-    public Expr getLeft() {
-      return this.left;
-    }
-
-    public Token getOperator() {
-      return this.operator;
-    }
-
-    public Expr getRight() {
-      return this.right;
-    }
-
-
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitBinaryExpr(this);
@@ -79,11 +59,6 @@ public abstract class Expr {
     public Grouping(Expr expression) {
       this.expression = expression;
     }
-
-    public Expr getExpression() {
-      return this.expression;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -98,14 +73,26 @@ public abstract class Expr {
       this.value = value;
     }
 
-    public Object getValue() {
-      return this.value;
-    }
-
-
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitLiteralExpr(this);
+    }
+  }
+
+  public static class Logical extends Expr {
+    final Expr left;
+    final Token operator;
+    final Expr right;
+
+    public Logical(Expr left, Token operator, Expr right) {
+      this.left = left;
+      this.operator = operator;
+      this.right = right;
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitLogicalExpr(this);
     }
   }
 
@@ -117,15 +104,6 @@ public abstract class Expr {
       this.operator = operator;
       this.right = right;
     }
-
-    public Token getOperator() {
-      return this.operator;
-    }
-
-    public Expr getRight() {
-      return this.right;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -139,11 +117,6 @@ public abstract class Expr {
     public Variable(Token name) {
       this.name = name;
     }
-
-    public Token getName() {
-      return this.name;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {

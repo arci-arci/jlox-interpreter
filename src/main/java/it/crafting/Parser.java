@@ -58,6 +58,10 @@ public class Parser {
       return new Stmt.Block(statements);
     }
 
+    if (this.match(TokenType.IF)) {
+      return this.ifStatement();
+    }
+
     return this.expressionStatement();
   }
 
@@ -80,6 +84,21 @@ public class Parser {
     return new Stmt.Print(expression);
   }
 
+  private Stmt.If ifStatement() {
+    this.consume(TokenType.LEFT_PAREN, "Expected '(' after if");
+    Expr condition = this.expression();
+    this.consume(TokenType.RIGHT_PAREN, "Expected ')' after if condition");
+
+    Stmt thenBranch = this.statement();
+    Stmt elseBranch = null;
+
+    if (this.match(TokenType.ELSE)) {
+      elseBranch = this.statement();
+    }
+
+    return new Stmt.If(condition, thenBranch, elseBranch);
+  }
+
   private Stmt expressionStatement() {
     Expr expression = this.expression();
     this.consume(TokenType.SEMICOLON, "Expected ; after value");
@@ -91,7 +110,7 @@ public class Parser {
   }
 
   private Expr assignment() {
-    Expr expr = this.equality();
+    Expr expr = this.or();
 
     if (this.match(TokenType.EQUAL)) {
       Token equals = this.previous();
@@ -103,6 +122,30 @@ public class Parser {
       }
 
       this.error(equals, "Invalid assignment");
+    }
+
+    return expr;
+  }
+
+  private Expr or() {
+    Expr expr = this.and();
+
+    while (this.match(TokenType.OR)) {
+      Token orOperator = this.previous();
+      Expr right = this.and();
+      expr = new Expr.Logical(expr, orOperator, right);
+    }
+
+    return expr;
+  }
+
+  private Expr and() {
+    Expr expr = this.equality();
+
+    while (this.match(TokenType.AND)) {
+      Token andOperator = this.previous();
+      Expr right = this.equality();
+      expr = new Expr.Logical(expr, andOperator, right);
     }
 
     return expr;

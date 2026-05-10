@@ -10,6 +10,8 @@ public abstract class Stmt {
 
     R visitExpressionStmt(Expression stmt);
 
+    R visitIfStmt(If stmt);
+
     R visitPrintStmt(Print stmt);
 
     R visitVarStmt(Var stmt);
@@ -21,11 +23,6 @@ public abstract class Stmt {
     public Block(List<Stmt> statements) {
       this.statements = statements;
     }
-
-    public List<Stmt> getStatements() {
-      return this.statements;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -40,14 +37,26 @@ public abstract class Stmt {
       this.expression = expression;
     }
 
-    public Expr getExpression() {
-      return this.expression;
-    }
-
-
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitExpressionStmt(this);
+    }
+  }
+
+  public static class If extends Stmt {
+    final Expr condition;
+    final Stmt thenBranch;
+    final Stmt elseBranch;
+
+    public If(Expr condition, Stmt thenBranch, Stmt elseBranch) {
+      this.condition = condition;
+      this.thenBranch = thenBranch;
+      this.elseBranch = elseBranch;
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitIfStmt(this);
     }
   }
 
@@ -57,11 +66,6 @@ public abstract class Stmt {
     public Print(Expr expression) {
       this.expression = expression;
     }
-
-    public Expr getExpression() {
-      return this.expression;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {
@@ -77,15 +81,6 @@ public abstract class Stmt {
       this.name = name;
       this.initializer = initializer;
     }
-
-    public Token getName() {
-      return this.name;
-    }
-
-    public Expr getInitializer() {
-      return this.initializer;
-    }
-
 
     @Override
     <R> R accept(Visitor<R> visitor) {

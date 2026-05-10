@@ -76,6 +76,22 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
   }
 
   @Override
+  public String visitIfStmt(Stmt.If stmt) {
+    String condition = this.print(stmt.condition);
+    String thenBranch = this.print(stmt.thenBranch);
+    String ifClause = "if " + condition + " " + thenBranch + ";";
+
+    if (stmt.elseBranch != null) {
+      String elseBranch = this.print(stmt.elseBranch);
+      String elseClause = "else " + elseBranch + ";";
+
+      return "[" + ifClause + " " + elseClause + "]";
+    }
+
+    return "[" + ifClause + "]";
+  }
+
+  @Override
   public String visitVariableExpr(Expr.Variable expr) {
     return "[var (" + expr.name.toString() + ")]";
   }
@@ -106,4 +122,5 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     builder.append("}");
     return builder.toString();
   }
+
 }

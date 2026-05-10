@@ -243,4 +243,42 @@ public class ParserTest {
     String expectedError = "[line 2] Error at end: Expected '}' after block";
     assertEquals(expectedError, this.errContent.toString().trim());
   }
+
+  @Test
+  @DisplayName("should parse a simple if statement")
+  void ifClause() {
+    List<Stmt> stmt = parse("if (1 == 1) print true;");
+    String ast = get(stmt, 0);
+    assertEquals("[if (== 1.0 1.0) [print true];]", ast);
+  }
+
+  @Test
+  @DisplayName("should parse a simple if statement with an else")
+  void ifThenElse() {
+    List<Stmt> stmt = parse("if (1 == 1) print true; else print false;");
+    String ast = get(stmt, 0);
+    assertEquals("[if (== 1.0 1.0) [print true]; else [print false];]", ast);
+  }
+
+  @Test
+  @DisplayName("should raise an error fo an invalid if clause")
+  void invalidIfClause() {
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("if (1 == 1 print true;");
+      get(stmt, 0);
+    });
+
+    String expectedError = "[line 1] Error at 'print': Expected ')' after if condition";
+    assertEquals(expectedError, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("if 1 == 1) print true;");
+      get(stmt, 0);
+    });
+
+    expectedError = "[line 1] Error at '1': Expected '(' after if";
+    assertEquals(expectedError, this.errContent.toString().trim());
+    this.errContent.reset();
+  }
 }
