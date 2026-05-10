@@ -110,7 +110,7 @@ public class Parser {
   }
 
   private Expr assignment() {
-    Expr expr = this.equality();
+    Expr expr = this.or();
 
     if (this.match(TokenType.EQUAL)) {
       Token equals = this.previous();
@@ -122,6 +122,30 @@ public class Parser {
       }
 
       this.error(equals, "Invalid assignment");
+    }
+
+    return expr;
+  }
+
+  private Expr or() {
+    Expr expr = this.and();
+
+    while (this.match(TokenType.OR)) {
+      Token orOperator = this.previous();
+      Expr right = this.and();
+      expr = new Expr.Logical(expr, orOperator, right);
+    }
+
+    return expr;
+  }
+
+  private Expr and() {
+    Expr expr = this.equality();
+
+    while (this.match(TokenType.AND)) {
+      Token andOperator = this.previous();
+      Expr right = this.equality();
+      expr = new Expr.Logical(expr, andOperator, right);
     }
 
     return expr;
