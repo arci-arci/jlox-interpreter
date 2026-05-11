@@ -281,4 +281,16 @@ public class ParserTest {
     assertEquals(expectedError, this.errContent.toString().trim());
     this.errContent.reset();
   }
+
+  @Test
+  @DisplayName("should display a boolean expression with logical operators")
+  void logicalExpression() {
+    List<Stmt> stmt = parse("1 and 1;\ntrue or false;");
+    String ast = get(stmt, 0);
+    assertEquals("[and 1.0 1.0]", ast);
+
+    ast = get(stmt, 1);
+    assertEquals("[or true false]", ast);
+  }
+
 }

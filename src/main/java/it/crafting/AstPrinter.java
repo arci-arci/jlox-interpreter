@@ -123,4 +123,13 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     return builder.toString();
   }
 
+  @Override
+  public String visitLogicalExpr(Expr.Logical expr) {
+    String left = this.print(expr.left);
+    String right = this.print(expr.right);
+    String operator = expr.operator.lexem;
+
+    return "[" + operator + " " + left + " " + right + "]";
+  }
+
 }
