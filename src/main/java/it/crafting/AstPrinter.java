@@ -132,4 +132,12 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     return "[" + operator + " " + left + " " + right + "]";
   }
 
+  @Override
+  public String visitWhileStmt(Stmt.While stmt) {
+    String condition = this.print(stmt.condition);
+    String body = this.print(stmt.body);
+
+    return "[while " + condition + " " + body + "]";
+  }
+
 }
