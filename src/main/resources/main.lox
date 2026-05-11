@@ -4,6 +4,8 @@ print "one";
 print true;
 print 2 + 1;
 
+print "";
+
 print "------------------------------";
 
 // Creating global variables
@@ -16,6 +18,8 @@ print "global => " + (global);
 
 var global = 2.0;
 print "Redefined global => " + (global);
+
+print "";
 
 print "------------------------------";
 
@@ -51,6 +55,8 @@ var a = 1;
   print a;
 }
 
+print "";
+
 print "------------------------------";
 
 // if-then-else
@@ -61,6 +67,8 @@ if (age >= 18) {
 } else {
   print "You can't drink :(";
 }
+
+print "";
 
 print "------------------------------";
 
@@ -78,3 +86,15 @@ print "";
 print "----- De Morgans's laws -----";
 print !(true and true) == (!true or !true);
 print !(false or true) == (!false and !true);
+
+print "";
+
+print "------------------------------";
+
+// While loop
+
+var counter = 0;
+while (counter < 5) {
+  print "iteration number: " + counter;
+  counter = counter + 1;
+}
