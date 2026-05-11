@@ -261,7 +261,7 @@ public class ParserTest {
   }
 
   @Test
-  @DisplayName("should raise an error fo an invalid if clause")
+  @DisplayName("should raise an error for an invalid if clause")
   void invalidIfClause() {
     assertThrows(RuntimeException.class, () -> {
       List<Stmt> stmt = parse("if (1 == 1 print true;");
@@ -291,6 +291,41 @@ public class ParserTest {
 
     ast = get(stmt, 1);
     assertEquals("[or true false]", ast);
+  }
+
+  @Test
+  @DisplayName("should create a simple while loop")
+  void whileLoop() {
+    List<Stmt> stmt = parse("while (counter < 2) { print counter; \n counter = counter + 1; }");
+    String ast = get(stmt, 0);
+
+    String whileCondition = "(< [var (Token[type=IDENTIFIER, lexem='counter', literal=null, line=1])] 2.0)";
+    String printStmt = "[print [var (Token[type=IDENTIFIER, lexem='counter', literal=null, line=1])]]";
+    String assignmentStmt = "[assign counter = (+ [var (Token[type=IDENTIFIER, lexem='counter', literal=null, line=2])] 1.0)]";
+
+    assertEquals("[while " + whileCondition + " { " + printStmt + " " + assignmentStmt + " }]", ast);
+  }
+
+  @Test
+  @DisplayName("should raise an error for an invalid while statement")
+  void invalidWhileStatement() {
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("while (1 == 1 print true;");
+      get(stmt, 0);
+    });
+
+    String expectedError = "[line 1] Error at 'print': Expected ')' after condition";
+    assertEquals(expectedError, this.errContent.toString().trim());
+    this.errContent.reset();
+
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("while 1 == 1) print true;");
+      get(stmt, 0);
+    });
+
+    expectedError = "[line 1] Error at '1': Expected '(' after 'while'";
+    assertEquals(expectedError, this.errContent.toString().trim());
+    this.errContent.reset();
   }
 
 }
