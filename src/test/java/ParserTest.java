@@ -268,7 +268,7 @@ public class ParserTest {
       get(stmt, 0);
     });
 
-    String expectedError = "[line 1] Error at 'print': Expected ')' after if condition";
+    String expectedError = "[line 1] Error at 'print': Expected ')' after condition";
     assertEquals(expectedError, this.errContent.toString().trim());
     this.errContent.reset();
 
@@ -277,7 +277,7 @@ public class ParserTest {
       get(stmt, 0);
     });
 
-    expectedError = "[line 1] Error at '1': Expected '(' after if";
+    expectedError = "[line 1] Error at '1': Expected '(' after 'if'";
     assertEquals(expectedError, this.errContent.toString().trim());
     this.errContent.reset();
   }
