@@ -89,9 +89,9 @@ public class Parser {
   }
 
   private Stmt.If ifStatement() {
-    this.consume(TokenType.LEFT_PAREN, "Expected '(' after if");
+    this.consume(TokenType.LEFT_PAREN, "Expected '(' after 'if'");
     Expr condition = this.expression();
-    this.consume(TokenType.RIGHT_PAREN, "Expected ')' after if condition");
+    this.consume(TokenType.RIGHT_PAREN, "Expected ')' after condition");
 
     Stmt thenBranch = this.statement();
     Stmt elseBranch = null;
