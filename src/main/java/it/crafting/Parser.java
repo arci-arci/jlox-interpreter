@@ -62,6 +62,10 @@ public class Parser {
       return this.ifStatement();
     }
 
+    if (this.match(TokenType.WHILE)) {
+      return this.whileStatement();
+    }
+
     return this.expressionStatement();
   }
 
@@ -97,6 +101,15 @@ public class Parser {
     }
 
     return new Stmt.If(condition, thenBranch, elseBranch);
+  }
+
+  private Stmt whileStatement() {
+    this.consume(TokenType.LEFT_PAREN, "Expected '(' after 'while'");
+    Expr condition = this.expression();
+    this.consume(TokenType.RIGHT_PAREN, "Expected ')' after condition");
+    Stmt body = this.statement();
+
+    return new Stmt.While(condition, body);
   }
 
   private Stmt expressionStatement() {
