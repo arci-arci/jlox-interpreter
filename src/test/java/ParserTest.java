@@ -427,7 +427,71 @@ public class ParserTest {
       List<Stmt> stmt = parse("for ( ; ; ) print i;");
       get(stmt, 0);
     });
-
   }
 
+  @Test
+  @DisplayName("should correctly create a 'break' statement")
+  void breakStatement() {
+    List<Stmt> stmt = parse("while(1 != 2){ break; }");
+    Stmt.While loop = (Stmt.While) stmt.get(0);
+    Stmt.Block body = (Stmt.Block) loop.body;
+    Stmt breakNode = body.statements.get(0);
+
+    assertEquals("[break]", new AstPrinter().print(breakNode));
+  }
+
+  @Test
+  @DisplayName("should raise an error for an invalid 'break' statement")
+  void invalidBreakStmt() {
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("while(1 != 2){\n break\n var i = 0;}");
+      get(stmt, 0);
+    });
+
+    String expectedError = "[line 3] Error at 'var': Expected ';' after 'break'";
+    assertEquals(expectedError, this.errContent.toString().trim());
+  }
+
+  @Test
+  @DisplayName("should display an error if 'break' is used outside a loop")
+  void breakOutsideALoop() {
+    List<Stmt> stmt = parse("break;");
+    get(stmt, 0);
+
+    String expectedError = "[line 1] Error at 'break': Must be inside a loop to use 'break'";
+    assertEquals(expectedError, this.errContent.toString().trim());
+  }
+
+  @Test
+  @DisplayName("should correctly create a 'continue' statement")
+  void continueStmt() {
+    List<Stmt> stmt = parse("while(1 != 2){ continue; }");
+    Stmt.While loop = (Stmt.While) stmt.get(0);
+    Stmt.Block body = (Stmt.Block) loop.body;
+    Stmt continueNode = body.statements.get(0);
+
+    assertEquals("[continue]", new AstPrinter().print(continueNode));
+  }
+
+  @Test
+  @DisplayName("should raise an error for an invalid 'continue' statement")
+  void invalidContinueStmt() {
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("while(1 != 2){\n continue\n var i = 0;}");
+      get(stmt, 0);
+    });
+
+    String expectedError = "[line 3] Error at 'var': Expected ';' after 'continue'";
+    assertEquals(expectedError, this.errContent.toString().trim());
+  }
+
+  @Test
+  @DisplayName("should display an error if 'continue' is used outside a loop")
+  void continueOutsideALoop() {
+    List<Stmt> stmt = parse("continue;");
+    get(stmt, 0);
+
+    String expectedError = "[line 1] Error at 'continue': Must be inside a loop to use 'continue'";
+    assertEquals(expectedError, this.errContent.toString().trim());
+  }
 }
