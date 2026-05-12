@@ -25,6 +25,7 @@ public class GenerateAst {
 
     defineAst(outputDir, "Stmt", Arrays.asList(
         "Block        : List<Stmt> statements",
+        "Break        :                      ",
         "Expression   : Expr expression",
         "If           : Expr condition, Stmt thenBranch, Stmt elseBranch",
         "Print        : Expr expression",
@@ -67,7 +68,13 @@ public class GenerateAst {
 
   private static void defineType(PrintWriter writer, String baseName, String className, String fields) {
     writer.println("  public static class " + className + " extends " + baseName + " {");
-    String[] fieldList = fields.split(", ");
+    String[] fieldList;
+
+    if (fields.isEmpty()) {
+      fieldList = new String[0];
+    } else {
+      fieldList = fields.split(", ");
+    }
 
     // Attributes
     for (String field : fieldList) {
@@ -77,6 +84,7 @@ public class GenerateAst {
 
       writer.println("    public final " + type + " " + name + ";");
     }
+
     writer.println();
 
     // Build constructor
