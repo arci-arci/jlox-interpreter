@@ -75,7 +75,7 @@ public class GenerateAst {
       String type = fieldData[0].trim();
       String name = fieldData[1].trim();
 
-      writer.println("    final " + type + " " + name + ";");
+      writer.println("    public final " + type + " " + name + ";");
     }
     writer.println();
 
