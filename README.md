@@ -14,7 +14,7 @@ program        → statement* EOF ;
 declaration    → varDecl | statement ;
 varDecl        → "var" IDENTIFIER ( "=" expression )? ";" ;
 
-statement      → exprStmt | forStmt | ifStmt | printStmt | whileStmt | block | breakStmt ;
+statement      → exprStmt | forStmt | ifStmt | printStmt | whileStmt | block | breakStmt | continueStmt ;
 exprStmt       → expression ";" ;
 forStmt        → "for" "(" ( varDecl | exprStmt | ";" ) expression? ";" expression? ")" statement ;
 ifStmt         → "if" "(" expression ")" statement ( "else" statement )? ;
@@ -23,6 +23,7 @@ whileStmt      → "while" "(" expression ")" statement ;
 block          → "{" declaration* "}" ;
 
 breakStmt      → "break" ";" ;
+continueStmt   → "continue" ";" ;
 
 expression     → assignment ;
 assignment     → IDENTIFIER "=" assignment | logic_or ;
