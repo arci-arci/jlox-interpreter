@@ -10,6 +10,7 @@ public class Parser {
 
   private final List<Token> tokens;
   private int current = 0;
+  private int loopDepth = 0;
 
   public Parser(List<Token> tokens) {
     this.tokens = tokens;
@@ -71,7 +72,20 @@ public class Parser {
       return this.whileStatement();
     }
 
+    if (this.match(TokenType.BREAK)) {
+      return this.breakStatement();
+    }
+
     return this.expressionStatement();
+  }
+
+  private Stmt breakStatement() {
+    if (this.loopDepth == 0) {
+      this.error(this.previous(), "Must be inside a loop to use 'break'");
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expected ';' after 'break'");
+    return new Stmt.Break();
   }
 
   private List<Stmt> block() {
@@ -112,9 +126,15 @@ public class Parser {
     this.consume(TokenType.LEFT_PAREN, "Expected '(' after 'while'");
     Expr condition = this.expression();
     this.consume(TokenType.RIGHT_PAREN, "Expected ')' after condition");
-    Stmt body = this.statement();
 
-    return new Stmt.While(condition, body);
+    try {
+      this.loopDepth++;
+      Stmt body = this.statement();
+
+      return new Stmt.While(condition, body);
+    } finally {
+      this.loopDepth--;
+    }
   }
 
   private Stmt forStatement() {
@@ -146,31 +166,37 @@ public class Parser {
 
     this.consume(TokenType.RIGHT_PAREN, "Expected ')' after 'for' clauses");
 
-    // body
-    Stmt body = this.statement();
+    try {
+      this.loopDepth++;
 
-    // desugaring process
-    if (increment != null) {
-      body = new Stmt.Block(
-          Arrays.asList(
-              body,
-              new Stmt.Expression(increment)));
+      // body
+      Stmt body = this.statement();
+
+      // desugaring process
+      if (increment != null) {
+        body = new Stmt.Block(
+            Arrays.asList(
+                body,
+                new Stmt.Expression(increment)));
+      }
+
+      if (condition == null) {
+        condition = new Expr.Literal(true);
+      }
+
+      body = new Stmt.While(condition, body);
+
+      if (initializer != null) {
+        body = new Stmt.Block(
+            Arrays.asList(
+                initializer,
+                body));
+      }
+
+      return body;
+    } finally {
+      this.loopDepth--;
     }
-
-    if (condition == null) {
-      condition = new Expr.Literal(true);
-    }
-
-    body = new Stmt.While(condition, body);
-
-    if (initializer != null) {
-      body = new Stmt.Block(
-          Arrays.asList(
-              initializer,
-              body));
-    }
-
-    return body;
   }
 
   private Stmt expressionStatement() {
