@@ -76,7 +76,20 @@ public class Parser {
       return this.breakStatement();
     }
 
+    if (this.match(TokenType.CONTINUE)) {
+      return this.continueStatement();
+    }
+
     return this.expressionStatement();
+  }
+
+  private Stmt continueStatement() {
+    if (this.loopDepth == 0) {
+      this.error(this.previous(), "Must be inside a loop to use 'continue'");
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expected ';' after 'continue'");
+    return new Stmt.Continue();
   }
 
   private Stmt breakStatement() {
