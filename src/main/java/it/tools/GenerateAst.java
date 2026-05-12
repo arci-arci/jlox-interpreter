@@ -86,7 +86,9 @@ public class GenerateAst {
       writer.println("    public final " + type + " " + name + ";");
     }
 
-    writer.println();
+    if (!fields.isEmpty()) {
+      writer.println();
+    }
 
     // Build constructor
     writer.println("    public " + className + "(" + fields + ") {");

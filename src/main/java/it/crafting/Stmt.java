@@ -37,7 +37,6 @@ public abstract class Stmt {
   }
 
   public static class Break extends Stmt {
-
     public Break() {
     }
 
@@ -48,7 +47,6 @@ public abstract class Stmt {
   }
 
   public static class Continue extends Stmt {
-
     public Continue() {
     }
 
