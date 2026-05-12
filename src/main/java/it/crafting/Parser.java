@@ -2,6 +2,7 @@ package it.crafting;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Arrays;
 
 public class Parser {
   private static class ParseError extends RuntimeException {
@@ -62,6 +63,10 @@ public class Parser {
       return this.ifStatement();
     }
 
+    if (this.match(TokenType.FOR)) {
+      return this.forStatement();
+    }
+
     if (this.match(TokenType.WHILE)) {
       return this.whileStatement();
     }
@@ -88,7 +93,7 @@ public class Parser {
     return new Stmt.Print(expression);
   }
 
-  private Stmt.If ifStatement() {
+  private Stmt ifStatement() {
     this.consume(TokenType.LEFT_PAREN, "Expected '(' after 'if'");
     Expr condition = this.expression();
     this.consume(TokenType.RIGHT_PAREN, "Expected ')' after condition");
@@ -110,6 +115,62 @@ public class Parser {
     Stmt body = this.statement();
 
     return new Stmt.While(condition, body);
+  }
+
+  private Stmt forStatement() {
+    this.consume(TokenType.LEFT_PAREN, "Expected '(' after 'for'");
+
+    // initializer
+    Stmt initializer;
+    if (this.match(TokenType.SEMICOLON)) {
+      initializer = null;
+    } else if (this.match(TokenType.VAR)) {
+      initializer = this.varDeclaration();
+    } else {
+      initializer = this.expressionStatement();
+    }
+
+    // condition
+    Expr condition = null;
+    if (!this.check(TokenType.SEMICOLON)) {
+      condition = this.expression();
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expected ';' after loop condition");
+
+    // increment
+    Expr increment = null;
+    if (!this.check(TokenType.RIGHT_PAREN)) {
+      increment = this.expression();
+    }
+
+    this.consume(TokenType.RIGHT_PAREN, "Expected ')' after 'for' clauses");
+
+    // body
+    Stmt body = this.statement();
+
+    // desugaring process
+    if (increment != null) {
+      body = new Stmt.Block(
+          Arrays.asList(
+              body,
+              new Stmt.Expression(increment)));
+    }
+
+    if (condition == null) {
+      condition = new Expr.Literal(true);
+    }
+
+    body = new Stmt.While(condition, body);
+
+    if (initializer != null) {
+      body = new Stmt.Block(
+          Arrays.asList(
+              initializer,
+              body));
+    }
+
+    return body;
   }
 
   private Stmt expressionStatement() {

@@ -1,3 +1,4 @@
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -13,6 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import it.crafting.AstPrinter;
+import it.crafting.Expr;
 import it.crafting.Parser;
 import it.crafting.Scanner;
 import it.crafting.Stmt;
@@ -326,6 +328,106 @@ public class ParserTest {
     expectedError = "[line 1] Error at '1': Expected '(' after 'while'";
     assertEquals(expectedError, this.errContent.toString().trim());
     this.errContent.reset();
+  }
+
+  @Test
+  @DisplayName("should create a for loop")
+  void forLoop() {
+    List<Stmt> stmt = parse("for (var i = 0; i < 2; i = i + 1) print i;");
+    Stmt.Block loop = (Stmt.Block) stmt.get(0);
+
+    Stmt.Var initializer = (Stmt.Var) loop.statements.get(0);
+    Stmt.While body = (Stmt.While) loop.statements.get(1);
+
+    assertEquals("0.0", new AstPrinter().print(initializer.initializer));
+    assertEquals(new Token(TokenType.IDENTIFIER, "i", null, 1), initializer.name);
+
+    Expr.Binary condition = (Expr.Binary) body.condition;
+    assertEquals(new Token(TokenType.IDENTIFIER, "i", null, 1), ((Expr.Variable) condition.left).name);
+    assertEquals(new Token(TokenType.LESS, "<", null, 1), condition.operator);
+    assertEquals("2.0", new AstPrinter().print(condition.right));
+
+    Stmt.Print printStmt = (Stmt.Print) ((Stmt.Block) body.body).statements.get(0);
+    assertEquals("[print [var (Token[type=IDENTIFIER, lexem='i', literal=null, line=1])]]",
+        new AstPrinter().print(printStmt));
+
+    Stmt.Expression increment = (Stmt.Expression) ((Stmt.Block) body.body).statements.get(1);
+    assertEquals("[assign i = (+ [var (Token[type=IDENTIFIER, lexem='i', literal=null, line=1])] 1.0)]",
+        new AstPrinter().print(increment));
+  }
+
+  @Test
+  @DisplayName("should raise an error for an invalid for loop")
+  void invalidForLoop() {
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("for var i = 0; i < 2; i = i + 1) print i;");
+      get(stmt, 0);
+    });
+
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("for (var i = 0; i < 2; i = i + 1 print i;");
+      get(stmt, 0);
+    });
+
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("for (var i = 0 i < 2; i = i + 1) print i;");
+      get(stmt, 0);
+    });
+
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("for (var i = 0; i < 2 i = i + 1) print i;");
+      get(stmt, 0);
+    });
+
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("for (var i = 0; i < 2; i = i + 1 print i;");
+      get(stmt, 0);
+    });
+
+    assertThrows(RuntimeException.class, () -> {
+      List<Stmt> stmt = parse("for (var i = 0; i < 2; i = i + 1)");
+      get(stmt, 0);
+    });
+  }
+
+  @Test
+  @DisplayName("should create a for loop when some of its clauses are omitted")
+  void omittedForLoopClauses() {
+    assertDoesNotThrow(() -> {
+      List<Stmt> stmt = parse("for (var i = 0; i < 2; i = i + 1) print i;");
+      get(stmt, 0);
+    });
+
+    assertDoesNotThrow(() -> {
+      List<Stmt> stmt = parse("for (; ; i = i + 1) print i;");
+      get(stmt, 0);
+    });
+
+    assertDoesNotThrow(() -> {
+      List<Stmt> stmt = parse("for (; i < 2; i = i + 1) print i;");
+      get(stmt, 0);
+    });
+
+    assertDoesNotThrow(() -> {
+      List<Stmt> stmt = parse("for (var i = 0; ; i = i + 1) print i;");
+      get(stmt, 0);
+    });
+
+    assertDoesNotThrow(() -> {
+      List<Stmt> stmt = parse("for (var i = 0; i < 2; ) print i;");
+      get(stmt, 0);
+    });
+
+    assertDoesNotThrow(() -> {
+      List<Stmt> stmt = parse("for (; i < 2; ) print i;");
+      get(stmt, 0);
+    });
+
+    assertDoesNotThrow(() -> {
+      List<Stmt> stmt = parse("for ( ; ; ) print i;");
+      get(stmt, 0);
+    });
+
   }
 
 }
