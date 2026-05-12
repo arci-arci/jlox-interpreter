@@ -10,6 +10,8 @@ public abstract class Stmt {
 
     R visitBreakStmt(Break stmt);
 
+    R visitContinueStmt(Continue stmt);
+
     R visitExpressionStmt(Expression stmt);
 
     R visitIfStmt(If stmt);
@@ -35,12 +37,24 @@ public abstract class Stmt {
   }
 
   public static class Break extends Stmt {
+
     public Break() {
     }
 
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitBreakStmt(this);
+    }
+  }
+
+  public static class Continue extends Stmt {
+
+    public Continue() {
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitContinueStmt(this);
     }
   }
 
