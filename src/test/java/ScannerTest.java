@@ -272,4 +272,13 @@ public class ScannerTest {
 
     assertEquals(t, scanner.scanTokens().get(0));
   }
+
+  @Test
+  @DisplayName("should emit a 'continue' token")
+  void continueKeword() {
+    Scanner scanner = new Scanner("continue");
+    Token t = new Token(TokenType.CONTINUE, "continue", null, 1);
+
+    assertEquals(t, scanner.scanTokens().get(0));
+  }
 }
