@@ -5,12 +5,17 @@ import org.junit.jupiter.api.Test;
 
 import it.crafting.AstPrinter;
 import it.crafting.Expr;
+import it.crafting.Stmt;
 import it.crafting.Token;
 import it.crafting.TokenType;
 
 public class AstPrinterTest {
 
   static String genExpression(Expr tree) {
+    return new AstPrinter().print(tree);
+  }
+
+  static String genStatement(Stmt tree) {
     return new AstPrinter().print(tree);
   }
 
@@ -65,6 +70,24 @@ public class AstPrinterTest {
 
     String expression = genExpression(tree);
     assertEquals("(* (- 123) (group 45.67))", expression);
+  }
+
+  @Test
+  @DisplayName("should generate a string for the break statement")
+  void breakAst() {
+    Stmt tree = new Stmt.Break();
+
+    String expression = genStatement(tree);
+    assertEquals("[break]", expression);
+  }
+
+  @Test
+  @DisplayName("should generate a string for the continue statement")
+  void continueAst() {
+    Stmt tree = new Stmt.Continue();
+
+    String expression = genStatement(tree);
+    assertEquals("[continue]", expression);
   }
 
 }
