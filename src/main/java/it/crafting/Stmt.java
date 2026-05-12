@@ -8,6 +8,10 @@ public abstract class Stmt {
   interface Visitor<R> {
     R visitBlockStmt(Block stmt);
 
+    R visitBreakStmt(Break stmt);
+
+    R visitContinueStmt(Continue stmt);
+
     R visitExpressionStmt(Expression stmt);
 
     R visitIfStmt(If stmt);
@@ -29,6 +33,26 @@ public abstract class Stmt {
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitBlockStmt(this);
+    }
+  }
+
+  public static class Break extends Stmt {
+    public Break() {
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitBreakStmt(this);
+    }
+  }
+
+  public static class Continue extends Stmt {
+    public Continue() {
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitContinueStmt(this);
     }
   }
 

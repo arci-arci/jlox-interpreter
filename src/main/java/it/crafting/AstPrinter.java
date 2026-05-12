@@ -140,4 +140,14 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     return "[while " + condition + " " + body + "]";
   }
 
+  @Override
+  public String visitBreakStmt(Stmt.Break stmt) {
+    return "[break]";
+  }
+
+  @Override
+  public String visitContinueStmt(Stmt.Continue stmt) {
+    return "[continue]";
+  }
+
 }

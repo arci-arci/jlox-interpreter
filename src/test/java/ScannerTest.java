@@ -263,4 +263,22 @@ public class ScannerTest {
 
     assertEquals(this.errContent.toString(), stdErr);
   }
+
+  @Test
+  @DisplayName("should emit a 'break' token")
+  void breakKeword() {
+    Scanner scanner = new Scanner("break");
+    Token t = new Token(TokenType.BREAK, "break", null, 1);
+
+    assertEquals(t, scanner.scanTokens().get(0));
+  }
+
+  @Test
+  @DisplayName("should emit a 'continue' token")
+  void continueKeword() {
+    Scanner scanner = new Scanner("continue");
+    Token t = new Token(TokenType.CONTINUE, "continue", null, 1);
+
+    assertEquals(t, scanner.scanTokens().get(0));
+  }
 }

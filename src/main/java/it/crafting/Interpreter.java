@@ -61,11 +61,34 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
 
   @Override
   public Void visitWhileStmt(Stmt.While stmt) {
-    while (this.isTruthy(this.evaluate(stmt.condition))) {
-      this.execute(stmt.body);
+    try {
+      while (this.isTruthy(this.evaluate(stmt.condition))) {
+        try {
+          this.execute(stmt.body);
+        } catch (ContinueException e) {
+          // Go to the next iteration
+          List<Stmt> loopBody = ((Stmt.Block) stmt.body).statements;
+          Stmt incrementClause = loopBody.get(loopBody.size() - 1);
+          this.execute(incrementClause);
+
+          continue;
+        }
+      }
+    } catch (BreakException e) {
+      // DO nothing
     }
 
     return null;
+  }
+
+  @Override
+  public Void visitBreakStmt(Stmt.Break stmt) {
+    throw new BreakException();
+  }
+
+  @Override
+  public Void visitContinueStmt(Stmt.Continue stmt) {
+    throw new ContinueException();
   }
 
   @Override
