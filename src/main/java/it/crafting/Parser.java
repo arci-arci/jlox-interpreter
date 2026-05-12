@@ -140,7 +140,7 @@ public class Parser {
 
     // increment
     Expr increment = null;
-    if (!this.check(TokenType.SEMICOLON)) {
+    if (!this.check(TokenType.RIGHT_PAREN)) {
       increment = this.expression();
     }
 
