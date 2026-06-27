@@ -1,5 +1,7 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Arrays;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -88,6 +90,30 @@ public class AstPrinterTest {
 
     String expression = genStatement(tree);
     assertEquals("[continue]", expression);
+  }
+
+  @Test
+  @DisplayName("should generate a function call")
+  void fnCall() {
+    Token paren = new Token(TokenType.RIGHT_PAREN, ")", null, 1);
+    Expr fn = new Expr.Call(new Expr.Literal("average"), paren,
+        Arrays.asList(
+            new Expr.Literal(1),
+            new Expr.Literal(2),
+            new Expr.Literal(3)));
+
+    String expected = "[ call average(1, 2, 3) ]";
+    assertEquals(expected, genExpression(fn));
+  }
+
+  @Test
+  @DisplayName("should generate a function call without arguments")
+  void fnCallWithoutArgs() {
+    Token paren = new Token(TokenType.RIGHT_PAREN, ")", null, 1);
+    Expr fn = new Expr.Call(new Expr.Literal("noop"), paren, Arrays.asList());
+
+    String expected = "[ call noop() ]";
+    assertEquals(expected, genExpression(fn));
   }
 
 }
