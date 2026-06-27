@@ -65,6 +65,28 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
   }
 
   @Override
+  public String visitCallExpr(Expr.Call expr) {
+    StringBuilder str = new StringBuilder();
+
+    str.append("[ call ").append(expr.callee.accept(this)).append("(");
+    int argsAmount = expr.arguments.size();
+
+    for (int i = 0; i < argsAmount; i++) {
+      Expr arg = expr.arguments.get(i);
+      str.append(arg.accept(this));
+
+      if (i < argsAmount - 1) {
+        str.append(", ");
+      }
+    }
+
+    str.append(")");
+    str.append(" ]");
+
+    return str.toString();
+  }
+
+  @Override
   public String visitVarStmt(Stmt.Var stmt) {
     String initializer = "nil";
 
