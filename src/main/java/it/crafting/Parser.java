@@ -352,7 +352,7 @@ public class Parser {
       } while (this.match(TokenType.COMMA));
     }
 
-    Token closeParen = this.consume(TokenType.RIGHT_BRACE, "Expect ')' after arguments");
+    Token closeParen = this.consume(TokenType.RIGHT_PAREN, "Expect ')' after arguments");
     return new Expr.Call(callee, closeParen, arguments);
   }
 
