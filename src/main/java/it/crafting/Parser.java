@@ -8,6 +8,7 @@ public class Parser {
   private static class ParseError extends RuntimeException {
   }
 
+  private static final int MAX_ARGUMENTS_SIZE = 255;
   private final List<Token> tokens;
   private int current = 0;
   private int loopDepth = 0;
@@ -320,7 +321,39 @@ public class Parser {
       return new Expr.Unary(operator, operand);
     }
 
-    return this.primary();
+    return this.call();
+  }
+
+  private Expr call() {
+    Expr expr = this.primary();
+
+    while (true) {
+      if (this.match(TokenType.LEFT_PAREN)) {
+        expr = this.finishCall(expr);
+      } else {
+        break;
+      }
+    }
+
+    return expr;
+  }
+
+  private Expr finishCall(Expr callee) {
+    List<Expr> arguments = new ArrayList<>();
+
+    if (!this.check(TokenType.RIGHT_PAREN)) {
+      do {
+
+        if (arguments.size() >= MAX_ARGUMENTS_SIZE) {
+          this.error(this.peek(), "Can't have more than 255 arguments.");
+        }
+
+        arguments.add(this.expression());
+      } while (this.match(TokenType.COMMA));
+    }
+
+    Token closeParen = this.consume(TokenType.RIGHT_BRACE, "Expect ')' after arguments");
+    return new Expr.Call(callee, closeParen, arguments);
   }
 
   private Expr primary() {
