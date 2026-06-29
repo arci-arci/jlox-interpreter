@@ -345,7 +345,7 @@ public class Parser {
       do {
 
         if (arguments.size() >= MAX_ARGUMENTS_SIZE) {
-          this.error(this.peek(), "Can't have more than 255 arguments.");
+          this.error(this.peek(), "Can't have more than 255 arguments");
         }
 
         arguments.add(this.expression());
