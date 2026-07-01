@@ -93,20 +93,6 @@ public class AstPrinterTest {
   }
 
   @Test
-  @DisplayName("should generate a function call")
-  void fnCall() {
-    Token paren = new Token(TokenType.RIGHT_PAREN, ")", null, 1);
-    Expr fn = new Expr.Call(new Expr.Literal("average"), paren,
-        Arrays.asList(
-            new Expr.Literal(1),
-            new Expr.Literal(2),
-            new Expr.Literal(3)));
-
-    String expected = "[ call average(1, 2, 3) ]";
-    assertEquals(expected, genExpression(fn));
-  }
-
-  @Test
   @DisplayName("should generate a function call without arguments")
   void fnCallWithoutArgs() {
     Token paren = new Token(TokenType.RIGHT_PAREN, ")", null, 1);
@@ -114,6 +100,53 @@ public class AstPrinterTest {
 
     String expected = "[ call noop() ]";
     assertEquals(expected, genExpression(fn));
+  }
+
+  @Test
+  @DisplayName("should generate a function call with arguments")
+  void fnCallWithArgs() {
+    Token paren = new Token(TokenType.RIGHT_PAREN, ")", null, 1);
+    Expr fn = new Expr.Call(new Expr.Literal("add"), paren, Arrays.asList(new Expr.Literal(1), new Expr.Literal(2)));
+
+    String expected = "[ call add(1, 2) ]";
+    assertEquals(expected, genExpression(fn));
+  }
+
+  @Test
+  @DisplayName("should generate a function definition without arguments and body")
+  void fnDefinitionWithoutArgsAndBody() {
+    Token fnName = new Token(TokenType.IDENTIFIER, "noop", null, 1);
+    Stmt.Function fn = new Stmt.Function(fnName, Arrays.asList(), Arrays.asList());
+
+    String expected = "[ fun noop() {} ]";
+    assertEquals(expected, genStatement(fn));
+  }
+
+  @Test
+  @DisplayName("should generate a function definition with arguments and without body")
+  void fnDefinitionWithArgsAndWithoutBody() {
+    Token fnName = new Token(TokenType.IDENTIFIER, "noop", null, 1);
+    Stmt.Function fn = new Stmt.Function(fnName, Arrays.asList(
+        new Token(TokenType.IDENTIFIER, "a", null, 1),
+        new Token(TokenType.IDENTIFIER, "b", null, 1)), Arrays.asList());
+
+    String expected = "[ fun noop(a, b) {} ]";
+    assertEquals(expected, genStatement(fn));
+  }
+
+  @Test
+  @DisplayName("should generate a function definition with arguments and body")
+  void fnDefinitionWithArgsAndWithBody() {
+    Token param = new Token(TokenType.IDENTIFIER, "msg", null, 1);
+    Token fnName = new Token(TokenType.IDENTIFIER, "printMsg", null, 1);
+    Stmt.Function fn = new Stmt.Function(
+        fnName,
+        Arrays.asList(param),
+        Arrays.asList(
+            new Stmt.Print(new Expr.Variable(param))));
+
+    String expected = "[ fun printMsg(msg) { [print [var (Token[type=IDENTIFIER, lexem='msg', literal=null, line=1])]] } ]";
+    assertEquals(expected, genStatement(fn));
   }
 
 }
