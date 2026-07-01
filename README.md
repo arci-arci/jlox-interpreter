@@ -11,7 +11,7 @@ Implementation based on the book [Crafting Interpreters](https://craftinginterpr
 ```
 program        → statement* EOF ;
 
-declaration    → varDecl | statement ;
+declaration    → funDecl | varDecl | statement ;
 varDecl        → "var" IDENTIFIER ( "=" expression )? ";" ;
 
 statement      → exprStmt | forStmt | ifStmt | printStmt | whileStmt | block | breakStmt | continueStmt ;
