@@ -36,8 +36,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
 
       @Override
       public Object call(Interpreter interpreter, List<Object> arguments) {
-        Object obj = arguments.get(0);
-        return obj.toString();
+        return (String) (arguments.get(0).toString());
       }
 
       @Override
