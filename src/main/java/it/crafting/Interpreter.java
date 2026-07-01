@@ -1,9 +1,34 @@
 package it.crafting;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
-  private Environment environment = new Environment();
+  private final Environment globals = new Environment();
+  private Environment environment = globals;
+
+  public Interpreter() {
+    globals.define(
+        "clock",
+        new LoxCallable() {
+
+          @Override
+          public int arity() {
+            return 0;
+          }
+
+          @Override
+          public Object call(Interpreter interpreter, List<Object> arguments) {
+            return (double) System.currentTimeMillis() / 1000.0;
+          }
+
+          @Override
+          public String toString() {
+            return "<native fn>";
+          }
+
+        });
+  }
 
   public void interpret(List<Stmt> statements) {
     try {
@@ -182,6 +207,29 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
   @Override
   public Object visitLiteralExpr(Expr.Literal expr) {
     return expr.value;
+  }
+
+  @Override
+  public Object visitCallExpr(Expr.Call expr) {
+    Object callee = this.evaluate(expr.callee);
+    if (!(callee instanceof LoxCallable)) {
+      throw new RuntimeError(expr.paren, "Can only call functions and classes");
+    }
+
+    List<Object> arguments = new ArrayList<>();
+    for (Expr arg : expr.arguments) {
+      arguments.add(this.evaluate(arg));
+    }
+
+    LoxCallable fn = (LoxCallable) callee;
+    if (arguments.size() != fn.arity()) {
+      throw new RuntimeError(
+          expr.paren,
+          "Expected " + fn.arity() + " arguments but got "
+              + arguments.size());
+    }
+
+    return fn.call(this, arguments);
   }
 
   @Override
