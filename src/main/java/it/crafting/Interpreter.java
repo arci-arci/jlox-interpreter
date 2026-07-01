@@ -26,8 +26,26 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
           public String toString() {
             return "<native fn>";
           }
-
         });
+
+    globals.define("repr", new LoxCallable() {
+      @Override
+      public int arity() {
+        return 1;
+      }
+
+      @Override
+      public Object call(Interpreter interpreter, List<Object> arguments) {
+        Object obj = arguments.get(0);
+        return obj.toString();
+      }
+
+      @Override
+      public String toString() {
+        return "<native fn>";
+      }
+
+    });
   }
 
   public void interpret(List<Stmt> statements) {
