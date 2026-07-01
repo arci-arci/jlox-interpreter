@@ -13,6 +13,8 @@ program        → statement* EOF ;
 
 declaration    → funDecl | varDecl | statement ;
 varDecl        → "var" IDENTIFIER ( "=" expression )? ";" ;
+funDecl        → "fun" function ;
+function       → IDENTIFIER "(" parameters? ")" block ;
 
 statement      → exprStmt | forStmt | ifStmt | printStmt | whileStmt | block | breakStmt | continueStmt ;
 exprStmt       → expression ";" ;
