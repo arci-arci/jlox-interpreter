@@ -1,0 +1,36 @@
+package it.crafting;
+
+import java.util.List;
+
+public class LoxFunction implements LoxCallable {
+  private final Stmt.Function declaration;
+
+  public LoxFunction(Stmt.Function declaration) {
+    this.declaration = declaration;
+  }
+
+  @Override
+  public int arity() {
+    return this.declaration.params.size();
+  }
+
+  @Override
+  public String toString() {
+    return "<fn " + this.declaration.name.lexem + ">";
+  }
+
+  @Override
+  public Object call(Interpreter interpreter, List<Object> arguments) {
+    Environment fnEnv = new Environment(interpreter.globals);
+    int parameterAmount = this.declaration.params.size();
+
+    for (int i = 0; i < parameterAmount; i++) {
+      Token parameter = this.declaration.params.get(i);
+      fnEnv.define(parameter.lexem, arguments.get(i));
+    }
+
+    interpreter.executeBlock(declaration.body, fnEnv);
+    return null;
+  }
+
+}
