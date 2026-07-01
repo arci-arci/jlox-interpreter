@@ -29,6 +29,7 @@ public class GenerateAst {
         "Break        :                      ",
         "Continue     :                      ",
         "Expression   : Expr expression",
+        "Function   : Token name, List<Token> params, List<Stmt> body",
         "If           : Expr condition, Stmt thenBranch, Stmt elseBranch",
         "Print        : Expr expression",
         "Var          : Token name, Expr initializer",
