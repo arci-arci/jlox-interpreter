@@ -1,2 +1,10 @@
-print clock();
+print "Current time in seconds: " + clock();
+
+fun sayHi(name) {
+  print "Hello " + name + "!";
+}
+
+sayHi("World");
+
 print repr(clock);
+print repr(sayHi);
