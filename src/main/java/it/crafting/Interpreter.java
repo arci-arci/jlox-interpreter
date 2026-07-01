@@ -82,8 +82,10 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
 
   @Override
   public Void visitFunctionStmt(Stmt.Function stmt) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'visitFunctionStmt'");
+    LoxFunction function = new LoxFunction(stmt);
+    this.environment.define(stmt.name.lexem, function);
+
+    return null;
   }
 
   @Override
