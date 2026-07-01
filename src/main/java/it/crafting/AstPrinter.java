@@ -15,6 +15,32 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
   }
 
   @Override
+  public String visitFunctionStmt(Stmt.Function stmt) {
+    String name = stmt.name.lexem;
+    int parametersAmount = stmt.params.size();
+    StringBuilder content = new StringBuilder();
+    content
+        .append("[ fun ")
+        .append(name)
+        .append("(");
+
+    for (int i = 0; i < parametersAmount; i++) {
+      content.append(stmt.params.get(i).lexem);
+
+      if (i < parametersAmount - 1) {
+        content.append(", ");
+      }
+    }
+
+    content.append(") ");
+
+    String body = new Stmt.Block(stmt.body).accept(this);
+    content.append(body).append(" ]");
+
+    return content.toString();
+  }
+
+  @Override
   public String visitBinaryExpr(Expr.Binary expr) {
     return this.parenthesize(expr.operator.lexem, expr.left, expr.right);
   }
