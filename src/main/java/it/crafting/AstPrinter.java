@@ -198,4 +198,14 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     return "[continue]";
   }
 
+  @Override
+  public String visitReturnStmt(Stmt.Return stmt) {
+    if (stmt.value == null) {
+      return "[return ]";
+    }
+
+    Object returnObj = stmt.value.accept(this);
+    return "[return " + returnObj + "]";
+  }
+
 }
