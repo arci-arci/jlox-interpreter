@@ -66,6 +66,10 @@ public class Parser {
       return new Stmt.Block(statements);
     }
 
+    if (this.match(TokenType.RETURN)) {
+      return this.returnStatement();
+    }
+
     if (this.match(TokenType.IF)) {
       return this.ifStatement();
     }
@@ -87,6 +91,18 @@ public class Parser {
     }
 
     return this.expressionStatement();
+  }
+
+  private Stmt returnStatement() {
+    Token returnKeyword = this.previous();
+    Expr returnValue = null;
+
+    if (!this.check(TokenType.SEMICOLON)) {
+      returnValue = this.expression();
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expected ';' after return value");
+    return new Stmt.Return(returnKeyword, returnValue);
   }
 
   private Stmt continueStatement() {
