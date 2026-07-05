@@ -17,11 +17,15 @@ funDecl        → "fun" function ;
 function       → IDENTIFIER "(" parameters? ")" block ;
 parameters     → IDENTIFIER ( "," IDENTIFIER )* ;
 
-statement      → exprStmt | forStmt | ifStmt | printStmt | whileStmt | block | breakStmt | continueStmt ;
+statement      → exprStmt | forStmt | ifStmt | printStmt 
+                | returnStmt | whileStmt | block | breakStmt 
+                | continueStmt ;
+
 exprStmt       → expression ";" ;
 forStmt        → "for" "(" ( varDecl | exprStmt | ";" ) expression? ";" expression? ")" statement ;
 ifStmt         → "if" "(" expression ")" statement ( "else" statement )? ;
 printStmt      → "print" expression ";" ;
+returnStmt     → "return" expression? ";" ;
 whileStmt      → "while" "(" expression ")" statement ;
 block          → "{" declaration* "}" ;
 
