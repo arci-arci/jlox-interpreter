@@ -29,7 +29,12 @@ public class LoxFunction implements LoxCallable {
       fnEnv.define(parameter.lexem, arguments.get(i));
     }
 
-    interpreter.executeBlock(declaration.body, fnEnv);
+    try {
+      interpreter.executeBlock(declaration.body, fnEnv);
+    } catch (ReturnException returnValue) {
+      return returnValue.value;
+    }
+
     return null;
   }
 

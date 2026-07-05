@@ -81,6 +81,16 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
   }
 
   @Override
+  public Void visitReturnStmt(Stmt.Return stmt) {
+    Object value = null;
+    if (stmt.value != null) {
+      value = this.evaluate(stmt.value);
+    }
+
+    throw new ReturnException(value);
+  }
+
+  @Override
   public Void visitFunctionStmt(Stmt.Function stmt) {
     LoxFunction function = new LoxFunction(stmt);
     this.environment.define(stmt.name.lexem, function);
