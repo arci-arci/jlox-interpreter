@@ -4,9 +4,11 @@ import java.util.List;
 
 public class LoxFunction implements LoxCallable {
   private final Stmt.Function declaration;
+  private final Environment closure;
 
-  public LoxFunction(Stmt.Function declaration) {
+  public LoxFunction(Stmt.Function declaration, Environment closure) {
     this.declaration = declaration;
+    this.closure = closure;
   }
 
   @Override
@@ -21,7 +23,7 @@ public class LoxFunction implements LoxCallable {
 
   @Override
   public Object call(Interpreter interpreter, List<Object> arguments) {
-    Environment fnEnv = new Environment(interpreter.globals);
+    Environment fnEnv = new Environment(this.closure);
     int parameterAmount = this.declaration.params.size();
 
     for (int i = 0; i < parameterAmount; i++) {
