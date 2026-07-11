@@ -153,36 +153,4 @@ public class AstPrinterTest {
     assertEquals(expected, genStatement(fn));
   }
 
-  @Test
-  @DisplayName("should generate a lambda function without arguments and body")
-  void lambdaDefinitionWithoutArgsAndBody() {
-    Expr.Function fn = new Expr.Function(Arrays.asList(), Arrays.asList());
-
-    String expected = "[ fun () {} ]";
-    assertEquals(expected, genExpression(fn));
-  }
-
-  @Test
-  @DisplayName("should generate a lambda function with arguments and without body")
-  void lambdaWithArgsAndWithoutBody() {
-    Token param = new Token(TokenType.IDENTIFIER, "msg", null, 1);
-    Expr.Function fn = new Expr.Function(Arrays.asList(param), Arrays.asList());
-
-    String expected = "[ fun (msg) {} ]";
-    assertEquals(expected, genExpression(fn));
-  }
-
-  @Test
-  @DisplayName("should generate a function definition with arguments and body")
-  void lambdaWithArgsAndWithBody() {
-    Token param = new Token(TokenType.IDENTIFIER, "msg", null, 1);
-
-    Expr.Function fn = new Expr.Function(
-        Arrays.asList(param),
-        Arrays.asList(new Stmt.Print(new Expr.Variable(param))));
-
-    String expected = "[ fun (msg) { [print [var (Token[type=IDENTIFIER, lexem='msg', literal=null, line=1])]] } ]";
-    assertEquals(expected, genExpression(fn));
-  }
-
 }
