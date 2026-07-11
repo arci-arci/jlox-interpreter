@@ -42,10 +42,12 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
   @Override
   public String visitFunctionExpr(Expr.Function expr) {
+    String name = "lambda";
     int parametersAmount = expr.params.size();
     StringBuilder content = new StringBuilder();
     content
         .append("[ fun ")
+        .append(name)
         .append("(");
 
     for (int i = 0; i < parametersAmount; i++) {
