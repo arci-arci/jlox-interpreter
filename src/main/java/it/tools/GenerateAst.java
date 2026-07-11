@@ -19,6 +19,7 @@ public class GenerateAst {
         "Binary   : Expr left, Token operator, Expr right",
         "Call     : Expr callee, Token paren, List<Expr> arguments",
         "Grouping : Expr expression",
+        "Function : List<Token> params, List<Stmt> body",
         "Literal  : Object value",
         "Logical  : Expr left, Token operator, Expr right",
         "Unary    : Token operator, Expr right",
@@ -29,10 +30,10 @@ public class GenerateAst {
         "Break        :                      ",
         "Continue     :                      ",
         "Expression   : Expr expression",
-        "Function     : Token name, List<Token> params, List<Stmt> body",
+        "Function     : Token name, Expr.Function function",
         "If           : Expr condition, Stmt thenBranch, Stmt elseBranch",
         "Print        : Expr expression",
-        "Return     : Token keyword, Expr value",
+        "Return       : Token keyword, Expr value",
         "Var          : Token name, Expr initializer",
         "While        : Expr condition, Stmt body"));
   }
