@@ -16,7 +16,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
   @Override
   public String visitFunctionStmt(Stmt.Function stmt) {
-    String name = stmt.name.lexem;
+    String name = stmt.name.lexeme;
     int parametersAmount = stmt.function.params.size();
     StringBuilder content = new StringBuilder();
     content
@@ -25,7 +25,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
         .append("(");
 
     for (int i = 0; i < parametersAmount; i++) {
-      content.append(stmt.function.params.get(i).lexem);
+      content.append(stmt.function.params.get(i).lexeme);
 
       if (i < parametersAmount - 1) {
         content.append(", ");
@@ -49,7 +49,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
         .append("(");
 
     for (int i = 0; i < parametersAmount; i++) {
-      content.append(expr.params.get(i).lexem);
+      content.append(expr.params.get(i).lexeme);
 
       if (i < parametersAmount - 1) {
         content.append(", ");
@@ -66,7 +66,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
   @Override
   public String visitBinaryExpr(Expr.Binary expr) {
-    return this.parenthesize(expr.operator.lexem, expr.left, expr.right);
+    return this.parenthesize(expr.operator.lexeme, expr.left, expr.right);
   }
 
   @Override
@@ -85,7 +85,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
   @Override
   public String visitUnaryExpr(Expr.Unary expr) {
-    return this.parenthesize(expr.operator.lexem, expr.right);
+    return this.parenthesize(expr.operator.lexeme, expr.right);
   }
 
   @Override
@@ -144,7 +144,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
       initializer = stmt.initializer.accept(this);
     }
 
-    return "[var " + stmt.name.lexem + " = " + initializer + "]";
+    return "[var " + stmt.name.lexeme + " = " + initializer + "]";
   }
 
   @Override
@@ -171,7 +171,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
   @Override
   public String visitAssignExpr(Expr.Assign expr) {
     String v = expr.value.accept(this);
-    return "[assign " + expr.name.lexem + " = " + v + "]";
+    return "[assign " + expr.name.lexeme + " = " + v + "]";
   }
 
   @Override
@@ -199,7 +199,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
   public String visitLogicalExpr(Expr.Logical expr) {
     String left = this.print(expr.left);
     String right = this.print(expr.right);
-    String operator = expr.operator.lexem;
+    String operator = expr.operator.lexeme;
 
     return "[" + operator + " " + left + " " + right + "]";
   }

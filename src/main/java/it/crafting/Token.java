@@ -2,13 +2,13 @@ package it.crafting;
 
 public class Token {
   final TokenType type;
-  final String lexem;
+  final String lexeme;
   final Object literal;
   final int line;
 
-  public Token(TokenType type, String lexem, Object literal, int line) {
+  public Token(TokenType type, String lexeme, Object literal, int line) {
     this.type = type;
-    this.lexem = lexem;
+    this.lexeme = lexeme;
     this.literal = literal;
     this.line = line;
   }
@@ -16,7 +16,7 @@ public class Token {
   @Override
   public String toString() {
     return "Token[type=" + this.type
-        + ", lexem='" + this.lexem
+        + ", lexeme='" + this.lexeme
         + "', literal=" + this.literal
         + ", line=" + this.line
         + "]";
@@ -33,10 +33,10 @@ public class Token {
     Token other = (Token) obj;
     if (type != other.type)
       return false;
-    if (lexem == null) {
-      if (other.lexem != null)
+    if (lexeme == null) {
+      if (other.lexeme != null)
         return false;
-    } else if (!lexem.equals(other.lexem))
+    } else if (!lexeme.equals(other.lexeme))
       return false;
     if (literal == null) {
       if (other.literal != null)
