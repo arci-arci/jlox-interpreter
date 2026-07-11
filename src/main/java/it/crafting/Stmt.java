@@ -75,13 +75,11 @@ public abstract class Stmt {
 
   public static class Function extends Stmt {
     public final Token name;
-    public final List<Token> params;
-    public final List<Stmt> body;
+    public final Expr.Function function;
 
-    public Function(Token name, List<Token> params, List<Stmt> body) {
+    public Function(Token name, Expr.Function function) {
       this.name = name;
-      this.params = params;
-      this.body = body;
+      this.function = function;
     }
 
     @Override

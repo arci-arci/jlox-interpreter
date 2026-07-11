@@ -14,6 +14,8 @@ public abstract class Expr {
 
     R visitGroupingExpr(Grouping expr);
 
+    R visitFunctionExpr(Function expr);
+
     R visitLiteralExpr(Literal expr);
 
     R visitLogicalExpr(Logical expr);
@@ -82,6 +84,21 @@ public abstract class Expr {
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitGroupingExpr(this);
+    }
+  }
+
+  public static class Function extends Expr {
+    public final List<Token> params;
+    public final List<Stmt> body;
+
+    public Function(List<Token> params, List<Stmt> body) {
+      this.params = params;
+      this.body = body;
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitFunctionExpr(this);
     }
   }
 
