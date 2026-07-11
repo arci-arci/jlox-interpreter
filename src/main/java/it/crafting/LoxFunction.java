@@ -34,7 +34,7 @@ public class LoxFunction implements LoxCallable {
 
     for (int i = 0; i < parameterAmount; i++) {
       Token parameter = this.declaration.params.get(i);
-      fnEnv.define(parameter.lexeme, arguments.get(i));
+      fnEnv.define(parameter.lexem, arguments.get(i));
     }
 
     try {

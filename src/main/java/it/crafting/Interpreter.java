@@ -76,7 +76,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
       val = this.evaluate(stmt.initializer);
     }
 
-    this.environment.define(stmt.name.lexeme, val);
+    this.environment.define(stmt.name.lexem, val);
     return null;
   }
 
@@ -92,7 +92,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
 
   @Override
   public Void visitFunctionStmt(Stmt.Function stmt) {
-    String fnName = stmt.name.lexeme;
+    String fnName = stmt.name.lexem;
     this.environment.define(fnName, new LoxFunction(fnName, stmt.function, this.environment));
 
     return null;
@@ -483,7 +483,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
       return;
     }
 
-    throw new RuntimeError(operator, "Nil is not a valid value for " + operator.lexeme + " operation");
+    throw new RuntimeError(operator, "Nil is not a valid value for " + operator.lexem + " operation");
   }
 
 }

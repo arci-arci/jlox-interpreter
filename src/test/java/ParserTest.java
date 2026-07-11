@@ -301,9 +301,9 @@ public class ParserTest {
     List<Stmt> stmt = parse("while (counter < 2) { print counter; \n counter = counter + 1; }");
     String ast = get(stmt, 0);
 
-    String whileCondition = "(< [var (Token[type=IDENTIFIER, lexeme='counter', literal=null, line=1])] 2.0)";
-    String printStmt = "[print [var (Token[type=IDENTIFIER, lexeme='counter', literal=null, line=1])]]";
-    String assignmentStmt = "[assign counter = (+ [var (Token[type=IDENTIFIER, lexeme='counter', literal=null, line=2])] 1.0)]";
+    String whileCondition = "(< [var (Token[type=IDENTIFIER, lexem='counter', literal=null, line=1])] 2.0)";
+    String printStmt = "[print [var (Token[type=IDENTIFIER, lexem='counter', literal=null, line=1])]]";
+    String assignmentStmt = "[assign counter = (+ [var (Token[type=IDENTIFIER, lexem='counter', literal=null, line=2])] 1.0)]";
 
     assertEquals("[while " + whileCondition + " { " + printStmt + " " + assignmentStmt + " }]", ast);
   }
@@ -348,11 +348,11 @@ public class ParserTest {
     assertEquals("2.0", new AstPrinter().print(condition.right));
 
     Stmt.Print printStmt = (Stmt.Print) ((Stmt.Block) body.body).statements.get(0);
-    assertEquals("[print [var (Token[type=IDENTIFIER, lexeme='i', literal=null, line=1])]]",
+    assertEquals("[print [var (Token[type=IDENTIFIER, lexem='i', literal=null, line=1])]]",
         new AstPrinter().print(printStmt));
 
     Stmt.Expression increment = (Stmt.Expression) ((Stmt.Block) body.body).statements.get(1);
-    assertEquals("[assign i = (+ [var (Token[type=IDENTIFIER, lexeme='i', literal=null, line=1])] 1.0)]",
+    assertEquals("[assign i = (+ [var (Token[type=IDENTIFIER, lexem='i', literal=null, line=1])] 1.0)]",
         new AstPrinter().print(increment));
   }
 

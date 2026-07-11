@@ -22,8 +22,8 @@ public class Environment {
   public Object get(Token name) {
 
     // Check current scope
-    if (this.values.containsKey(name.lexeme)) {
-      return values.get(name.lexeme);
+    if (this.values.containsKey(name.lexem)) {
+      return values.get(name.lexem);
     }
 
     // Travers the chain and
@@ -32,14 +32,14 @@ public class Environment {
       return this.enclosing.get(name);
     }
 
-    throw new RuntimeError(name, "Undefined variable '" + name.lexeme + "'");
+    throw new RuntimeError(name, "Undefined variable '" + name.lexem + "'");
   }
 
   public void assign(Token name, Object value) {
 
     // Check current scope
-    if (this.values.containsKey(name.lexeme)) {
-      this.values.put(name.lexeme, value);
+    if (this.values.containsKey(name.lexem)) {
+      this.values.put(name.lexem, value);
       return;
     }
 
@@ -50,6 +50,6 @@ public class Environment {
       return;
     }
 
-    throw new RuntimeError(name, "Undefined variable '" + name.lexeme + "'");
+    throw new RuntimeError(name, "Undefined variable '" + name.lexem + "'");
   }
 }

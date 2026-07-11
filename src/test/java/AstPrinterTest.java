@@ -149,7 +149,7 @@ public class AstPrinterTest {
 
     Stmt.Function fn = new Stmt.Function(fnName, fnData);
 
-    String expected = "[ fun printMsg(msg) { [print [var (Token[type=IDENTIFIER, lexeme='msg', literal=null, line=1])]] } ]";
+    String expected = "[ fun printMsg(msg) { [print [var (Token[type=IDENTIFIER, lexem='msg', literal=null, line=1])]] } ]";
     assertEquals(expected, genStatement(fn));
   }
 
@@ -181,7 +181,7 @@ public class AstPrinterTest {
         Arrays.asList(param),
         Arrays.asList(new Stmt.Print(new Expr.Variable(param))));
 
-    String expected = "[ fun (msg) { [print [var (Token[type=IDENTIFIER, lexeme='msg', literal=null, line=1])]] } ]";
+    String expected = "[ fun (msg) { [print [var (Token[type=IDENTIFIER, lexem='msg', literal=null, line=1])]] } ]";
     assertEquals(expected, genExpression(fn));
   }
 
