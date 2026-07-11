@@ -29,7 +29,8 @@ public class Parser {
   private Stmt declaration() {
     try {
 
-      if (this.match(TokenType.FUN)) {
+      if (this.check(TokenType.FUN) && this.checkNext(TokenType.IDENTIFIER)) {
+        this.consume(TokenType.FUN, null);
         return this.function("function");
       }
 
@@ -242,6 +243,10 @@ public class Parser {
 
   private Stmt function(String kind) {
     Token name = this.consume(TokenType.IDENTIFIER, "Expect " + kind + " name");
+    return new Stmt.Function(name, functionBody(kind));
+  }
+
+  private Expr.Function functionBody(String kind) {
     this.consume(TokenType.LEFT_PAREN, "Expect '(' after " + kind + " name");
     List<Token> parameters = new ArrayList<>();
 
@@ -260,7 +265,7 @@ public class Parser {
     this.consume(TokenType.LEFT_BRACE, "Expect '{' before " + kind + " body");
     List<Stmt> body = this.block();
 
-    return new Stmt.Function(name, parameters, body);
+    return new Expr.Function(parameters, body);
   }
 
   private Expr expression() {
@@ -406,6 +411,10 @@ public class Parser {
       return new Expr.Literal(token.literal);
     }
 
+    if (this.match(TokenType.FUN)) {
+      return this.functionBody("function");
+    }
+
     if (this.match(TokenType.FALSE)) {
       return new Expr.Literal(false);
     }
@@ -483,6 +492,20 @@ public class Parser {
   private ParseError error(Token token, String message) {
     Lox.error(token, message);
     return new ParseError();
+  }
+
+  private boolean checkNext(TokenType type) {
+    if (this.isAtEnd()) {
+      return false;
+    }
+
+    Token next = this.tokens.get(this.current + 1);
+
+    if (next.type == TokenType.EOF) {
+      return false;
+    }
+
+    return next.type == type;
   }
 
   @SuppressWarnings("incomplete-switch")
