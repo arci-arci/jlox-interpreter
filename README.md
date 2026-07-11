@@ -47,5 +47,5 @@ call           → primary ( "(" arguments? ")" )* ;
 arguments      → expression ( "," expression )* ;
 primary        → NUMBER | STRING | "true" 
                 | "false" | "nil" | "(" expression ")" 
-                | IDENTIFIER | "fun" "(" parameters? ")" block ;
+                | IDENTIFIER ;
 ```
