@@ -17,7 +17,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
   @Override
   public String visitFunctionStmt(Stmt.Function stmt) {
     String name = stmt.name.lexem;
-    int parametersAmount = stmt.params.size();
+    int parametersAmount = stmt.function.params.size();
     StringBuilder content = new StringBuilder();
     content
         .append("[ fun ")
@@ -25,7 +25,7 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
         .append("(");
 
     for (int i = 0; i < parametersAmount; i++) {
-      content.append(stmt.params.get(i).lexem);
+      content.append(stmt.function.params.get(i).lexem);
 
       if (i < parametersAmount - 1) {
         content.append(", ");
@@ -34,7 +34,33 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
     content.append(") ");
 
-    String body = new Stmt.Block(stmt.body).accept(this);
+    String body = new Stmt.Block(stmt.function.body).accept(this);
+    content.append(body).append(" ]");
+
+    return content.toString();
+  }
+
+  @Override
+  public String visitFunctionExpr(Expr.Function expr) {
+    String name = "lambda";
+    int parametersAmount = expr.params.size();
+    StringBuilder content = new StringBuilder();
+    content
+        .append("[ fun ")
+        .append(name)
+        .append("(");
+
+    for (int i = 0; i < parametersAmount; i++) {
+      content.append(expr.params.get(i).lexem);
+
+      if (i < parametersAmount - 1) {
+        content.append(", ");
+      }
+    }
+
+    content.append(") ");
+
+    String body = new Stmt.Block(expr.body).accept(this);
     content.append(body).append(" ]");
 
     return content.toString();
