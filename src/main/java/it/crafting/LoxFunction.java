@@ -3,12 +3,10 @@ package it.crafting;
 import java.util.List;
 
 public class LoxFunction implements LoxCallable {
-  private final String name;
-  private final Expr.Function declaration;
+  private final Stmt.Function declaration;
   private final Environment closure;
 
-  public LoxFunction(String name, Expr.Function declaration, Environment closure) {
-    this.name = name;
+  public LoxFunction(Stmt.Function declaration, Environment closure) {
     this.declaration = declaration;
     this.closure = closure;
   }
@@ -20,11 +18,7 @@ public class LoxFunction implements LoxCallable {
 
   @Override
   public String toString() {
-    if (this.name == null) {
-      return "<fn>";
-    }
-
-    return "<fn " + this.name + ">";
+    return "<fn " + this.declaration.name.lexem + ">";
   }
 
   @Override
