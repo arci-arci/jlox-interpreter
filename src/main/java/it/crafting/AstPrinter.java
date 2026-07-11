@@ -15,6 +15,32 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
   }
 
   @Override
+  public String visitFunctionStmt(Stmt.Function stmt) {
+    String name = stmt.name.lexem;
+    int parametersAmount = stmt.params.size();
+    StringBuilder content = new StringBuilder();
+    content
+        .append("[ fun ")
+        .append(name)
+        .append("(");
+
+    for (int i = 0; i < parametersAmount; i++) {
+      content.append(stmt.params.get(i).lexem);
+
+      if (i < parametersAmount - 1) {
+        content.append(", ");
+      }
+    }
+
+    content.append(") ");
+
+    String body = new Stmt.Block(stmt.body).accept(this);
+    content.append(body).append(" ]");
+
+    return content.toString();
+  }
+
+  @Override
   public String visitBinaryExpr(Expr.Binary expr) {
     return this.parenthesize(expr.operator.lexem, expr.left, expr.right);
   }
@@ -62,6 +88,28 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
     builder.append(")");
     return builder.toString();
+  }
+
+  @Override
+  public String visitCallExpr(Expr.Call expr) {
+    StringBuilder str = new StringBuilder();
+
+    str.append("[ call ").append(expr.callee.accept(this)).append("(");
+    int argsAmount = expr.arguments.size();
+
+    for (int i = 0; i < argsAmount; i++) {
+      Expr arg = expr.arguments.get(i);
+      str.append(arg.accept(this));
+
+      if (i < argsAmount - 1) {
+        str.append(", ");
+      }
+    }
+
+    str.append(")");
+    str.append(" ]");
+
+    return str.toString();
   }
 
   @Override
@@ -148,6 +196,16 @@ public class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
   @Override
   public String visitContinueStmt(Stmt.Continue stmt) {
     return "[continue]";
+  }
+
+  @Override
+  public String visitReturnStmt(Stmt.Return stmt) {
+    if (stmt.value == null) {
+      return "[return ]";
+    }
+
+    Object returnObj = stmt.value.accept(this);
+    return "[return " + returnObj + "]";
   }
 
 }

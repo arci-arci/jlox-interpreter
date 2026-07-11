@@ -8,6 +8,7 @@ public class Parser {
   private static class ParseError extends RuntimeException {
   }
 
+  private static final int MAX_ARGUMENTS_SIZE = 255;
   private final List<Token> tokens;
   private int current = 0;
   private int loopDepth = 0;
@@ -27,6 +28,11 @@ public class Parser {
 
   private Stmt declaration() {
     try {
+
+      if (this.match(TokenType.FUN)) {
+        return this.function("function");
+      }
+
       if (this.match(TokenType.VAR)) {
         return this.varDeclaration();
       }
@@ -60,6 +66,10 @@ public class Parser {
       return new Stmt.Block(statements);
     }
 
+    if (this.match(TokenType.RETURN)) {
+      return this.returnStatement();
+    }
+
     if (this.match(TokenType.IF)) {
       return this.ifStatement();
     }
@@ -81,6 +91,18 @@ public class Parser {
     }
 
     return this.expressionStatement();
+  }
+
+  private Stmt returnStatement() {
+    Token returnKeyword = this.previous();
+    Expr returnValue = null;
+
+    if (!this.check(TokenType.SEMICOLON)) {
+      returnValue = this.expression();
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expected ';' after return value");
+    return new Stmt.Return(returnKeyword, returnValue);
   }
 
   private Stmt continueStatement() {
@@ -218,6 +240,29 @@ public class Parser {
     return new Stmt.Expression(expression);
   }
 
+  private Stmt function(String kind) {
+    Token name = this.consume(TokenType.IDENTIFIER, "Expect " + kind + " name");
+    this.consume(TokenType.LEFT_PAREN, "Expect '(' after " + kind + " name");
+    List<Token> parameters = new ArrayList<>();
+
+    if (!this.check(TokenType.RIGHT_PAREN)) {
+      do {
+
+        if (parameters.size() >= MAX_ARGUMENTS_SIZE) {
+          this.error(this.peek(), "Can't have more than 255 parameters");
+        }
+
+        parameters.add(this.consume(TokenType.IDENTIFIER, "Expected parameter name"));
+      } while (this.match(TokenType.COMMA));
+    }
+
+    this.consume(TokenType.RIGHT_PAREN, "Expect ')' after parameters");
+    this.consume(TokenType.LEFT_BRACE, "Expect '{' before " + kind + " body");
+    List<Stmt> body = this.block();
+
+    return new Stmt.Function(name, parameters, body);
+  }
+
   private Expr expression() {
     return this.assignment();
   }
@@ -320,7 +365,39 @@ public class Parser {
       return new Expr.Unary(operator, operand);
     }
 
-    return this.primary();
+    return this.call();
+  }
+
+  private Expr call() {
+    Expr expr = this.primary();
+
+    while (true) {
+      if (this.match(TokenType.LEFT_PAREN)) {
+        expr = this.finishCall(expr);
+      } else {
+        break;
+      }
+    }
+
+    return expr;
+  }
+
+  private Expr finishCall(Expr callee) {
+    List<Expr> arguments = new ArrayList<>();
+
+    if (!this.check(TokenType.RIGHT_PAREN)) {
+      do {
+
+        if (arguments.size() >= MAX_ARGUMENTS_SIZE) {
+          this.error(this.peek(), "Can't have more than 255 arguments");
+        }
+
+        arguments.add(this.expression());
+      } while (this.match(TokenType.COMMA));
+    }
+
+    Token closeParen = this.consume(TokenType.RIGHT_PAREN, "Expect ')' after arguments");
+    return new Expr.Call(callee, closeParen, arguments);
   }
 
   private Expr primary() {

@@ -11,14 +11,21 @@ Implementation based on the book [Crafting Interpreters](https://craftinginterpr
 ```
 program        → statement* EOF ;
 
-declaration    → varDecl | statement ;
+declaration    → funDecl | varDecl | statement ;
 varDecl        → "var" IDENTIFIER ( "=" expression )? ";" ;
+funDecl        → "fun" function ;
+function       → IDENTIFIER "(" parameters? ")" block ;
+parameters     → IDENTIFIER ( "," IDENTIFIER )* ;
 
-statement      → exprStmt | forStmt | ifStmt | printStmt | whileStmt | block | breakStmt | continueStmt ;
+statement      → exprStmt | forStmt | ifStmt | printStmt 
+                | returnStmt | whileStmt | block | breakStmt 
+                | continueStmt ;
+
 exprStmt       → expression ";" ;
 forStmt        → "for" "(" ( varDecl | exprStmt | ";" ) expression? ";" expression? ")" statement ;
 ifStmt         → "if" "(" expression ")" statement ( "else" statement )? ;
 printStmt      → "print" expression ";" ;
+returnStmt     → "return" expression? ";" ;
 whileStmt      → "while" "(" expression ")" statement ;
 block          → "{" declaration* "}" ;
 
@@ -35,7 +42,9 @@ equality       → comparison ( ( "!=" | "==" ) comparison )* ;
 comparison     → term ( ( ">" | ">=" | "<" | "<=" ) term )* ;
 term           → factor ( ( "-" | "+" ) factor )* ;
 factor         → unary ( ( "/" | "*" ) unary )* ;
-unary          → ( "!" | "-" ) unary | primary ;
+unary          → ( "!" | "-" ) unary | call ;
+call           → primary ( "(" arguments? ")" )* ;
+arguments      → expression ( "," expression )* ;
 primary        → NUMBER | STRING | "true" 
                 | "false" | "nil" | "(" expression ")" 
                 | IDENTIFIER ;
