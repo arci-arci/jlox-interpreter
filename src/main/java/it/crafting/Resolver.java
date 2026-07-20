@@ -6,8 +6,14 @@ import java.util.Map;
 import java.util.Stack;
 
 public class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
+  private enum FunctionType {
+    NONE,
+    FUNCTION
+  }
+
   private final Interpreter interpreter;
   private final Stack<Map<String, Boolean>> scopes = new Stack<>();
+  private FunctionType currentFunction = FunctionType.NONE;
 
   public Resolver(Interpreter interpreter) {
     this.interpreter = interpreter;
@@ -43,7 +49,7 @@ public class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     this.declare(stmt.name);
     this.define(stmt.name);
 
-    this.resolveFunction(stmt);
+    this.resolveFunction(stmt, FunctionType.FUNCTION);
     return null;
   }
 
@@ -67,6 +73,10 @@ public class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
 
   @Override
   public Void visitReturnStmt(Stmt.Return stmt) {
+    if (this.currentFunction == FunctionType.NONE) {
+      Lox.error(stmt.keyword, "Can't return from top-level code");
+    }
+
     if (stmt.value != null) {
       this.resolve(stmt.value);
     }
@@ -170,7 +180,9 @@ public class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     }
   }
 
-  private void resolveFunction(Stmt.Function function) {
+  private void resolveFunction(Stmt.Function function, FunctionType type) {
+    FunctionType enclosingFunction = this.currentFunction;
+    this.currentFunction = type;
     this.beginScope();
 
     for (Token parameter : function.params) {
@@ -180,6 +192,7 @@ public class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
 
     this.resolve(function.body);
     this.endScope();
+    this.currentFunction = enclosingFunction;
   }
 
   private void declare(Token name) {
@@ -189,6 +202,10 @@ public class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     }
 
     Map<String, Boolean> scope = this.scopes.peek();
+    if (scope.containsKey(name.lexem)) {
+      Lox.error(name, "Already a variable with this name in this scope");
+    }
+
     scope.put(name.lexem, false);
   }
 
@@ -209,7 +226,7 @@ public class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     this.scopes.pop();
   }
 
-  private void resolve(List<Stmt> statements) {
+  public void resolve(List<Stmt> statements) {
     for (Stmt statement : statements) {
       this.resolve(statement);
     }

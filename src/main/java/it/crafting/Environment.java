@@ -35,6 +35,11 @@ public class Environment {
     throw new RuntimeError(name, "Undefined variable '" + name.lexem + "'");
   }
 
+  public Object getAt(int distance, String name) {
+    Environment env = this.ancestor(distance);
+    return env.values.get(name);
+  }
+
   public void assign(Token name, Object value) {
 
     // Check current scope
@@ -51,5 +56,19 @@ public class Environment {
     }
 
     throw new RuntimeError(name, "Undefined variable '" + name.lexem + "'");
+  }
+
+  public void assignAt(int distance, Token name, Object value) {
+    Environment env = this.ancestor(distance);
+    env.values.put(name.lexem, value);
+  }
+
+  private Environment ancestor(int distance) {
+    Environment env = this;
+    for (int i = 0; i < distance; i++) {
+      env = env.enclosing;
+    }
+
+    return env;
   }
 }
